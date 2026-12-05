@@ -29,6 +29,10 @@ private abbrev V {k : Type} [Field k] (K : Type) [Field K] [Algebra k K]
 private abbrev R {k : Type} [Field k] (K : Type) [Field K] [Algebra k K]
     (W : WeierstrassCurve.Affine k) := (V K W).CoordinateRing
 
+local instance : (V K W).IsElliptic := by
+  change (W.map (algebraMap k K)).IsElliptic
+  infer_instance
+
 local instance : IsDedekindDomain (R K W) := coordinateRing_isDedekindDomain (V K W)
 
 /-- Arithmetic Frobenius on the actual points of the geometric curve. -/
@@ -42,11 +46,14 @@ theorem pointClass_frobenius (P : (V K W).Point) :
       (Point.toClass (arithmeticPoint k K W P)).toMul := by
   cases P with
   | zero =>
-    change ClassGroup.mulEquiv (coordinateFrobenius k K W)
-        (Point.toClass (0 : (V K W).Point)).toMul =
+    change ClassGroup.mulEquiv (coordinateFrobenius k K W) 1 =
       (Point.toClass (arithmeticPoint k K W 0)).toMul
-    rw [map_zero, Point.toClass_zero]
-    exact (ClassGroup.mulEquiv (coordinateFrobenius k K W)).map_one
+    calc
+      (ClassGroup.mulEquiv (coordinateFrobenius k K W)) 1 = 1 :=
+        (ClassGroup.mulEquiv (coordinateFrobenius k K W)).map_one
+      _ = (Point.toClass (arithmeticPoint k K W 0)).toMul :=
+        congrArg (fun Q : (V K W).Point => (Point.toClass Q).toMul)
+          (arithmeticPoint k K W).map_zero.symm
   | some x y h =>
     obtain ⟨h', hp⟩ := pointMapAt_some k K W (V K W) rfl
       (FiniteField.frobeniusAlgHom k K) x y h

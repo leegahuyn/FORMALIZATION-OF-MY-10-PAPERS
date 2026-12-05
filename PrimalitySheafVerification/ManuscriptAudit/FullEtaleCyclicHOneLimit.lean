@@ -68,7 +68,7 @@ theorem levelEquiv_step (n : ℕ) (x : Level X l (n + 1)) :
     (Sheaf.H.map ((F X).map (reduction l n)) 1 x) =
     Sheaf.H.map (rootsStep X (l ^ n) l) 1
       (Sheaf.H.map (levelIso X l k (n + 1)).hom 1 x)
-  rw [← Sheaf.H.map_comp_apply, levelIso_step, Sheaf.H.map_comp_apply]
+  rw [← Sheaf.H.map_comp_apply, levelIso_step, Sheaf.H.map_comp_apply] <;> rfl
 
 /-- The native untwisted compatible H¹ identifies with the native Kummer
 root tower after choosing the coherent coefficient roots. -/

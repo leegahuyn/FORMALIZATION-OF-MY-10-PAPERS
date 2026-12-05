@@ -39,8 +39,13 @@ local instance : (R j).Additive := restriction_additive j
 
 private theorem power_square :
     (R j).map (power X d) ≫ u j = u j ≫ power U d := by
-  simp only [power, Functor.map_nsmul, Functor.map_id, Preadditive.nsmul_comp,
-    Preadditive.comp_nsmul, Category.id_comp, Category.comp_id]
+  have hId : (R j).map (𝟙 (G X)) = 𝟙 ((R j).obj (G X)) :=
+    (R j).map_id (G X)
+  calc
+    _ = d • ((R j).map (𝟙 (G X)) ≫ u j) := by
+      rw [power, Functor.map_nsmul, Preadditive.nsmul_comp]
+    _ = d • u j := by rw [hId, Category.id_comp]
+    _ = _ := by rw [power, Preadditive.comp_nsmul, Category.comp_id]
 
 private theorem inclusion_zero :
     ((R j).map (rootsInclusion X d) ≫ u j) ≫ power U d = 0 := by

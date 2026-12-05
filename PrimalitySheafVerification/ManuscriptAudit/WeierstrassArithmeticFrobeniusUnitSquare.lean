@@ -35,12 +35,15 @@ def projectivePullback : G (X K W) →+ G (X K W) :=
 def affinePullback : G (U K W) →+ G (U K W) :=
   unitPullback (affineFrobenius k K W).hom
 
+set_option maxRecDepth 2400 in
+set_option maxHeartbeats 6000000 in
 /-- Arithmetic Frobenius commutes with actual restriction of étale units
 to the complement of infinity, directly on degree-one cohomology. -/
 theorem restrict_projectivePullback :
     (unitPullback (j K W)).comp (projectivePullback k K W) =
       (affinePullback k K W).comp (unitPullback (j K W)) := by
-  ext c
+  apply AddMonoidHom.ext
+  intro c
   exact unitPullback_comm (j K W) (projectiveFrobenius k K W).hom
     (affineFrobenius k K W).hom (j K W) (affineOpen_projectiveFrobenius k K W) c
 

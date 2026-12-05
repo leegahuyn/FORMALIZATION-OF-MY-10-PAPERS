@@ -36,9 +36,15 @@ variable (k : X ⟶ Spec (CommRingCat.of K))
 private abbrev F (d : ℕ) := (Functor.const X.Etaleᵒᵖ).obj (coefficientGroup K d)
 private abbrev c (d : ℕ) := (AffineEtaleSheafificationUnit.comparison X).app (F (X := X) (K := K) d)
 
-private def v : (E X).inverse.obj (G X) ≅ unitSheaf X :=
-  (fullyFaithfulSheafToPresheaf (J X) A).preimageIso (affineRestrictionUnitsIso X) ≪≫
-    coordinateUnitSheafIso X
+private def v : (E X).inverse.obj (G X) ≅ unitSheaf X := by
+  let P := (E X).inverse.obj (G X)
+  let U := KummerUnitsSheaf.coordinateUnitSheaf X
+  have e : P.obj ≅ U.obj := by
+    change (Scheme.AffineEtale.Spec X).op ⋙ fullCoordinateUnits X ≅
+      KummerUnitsPresheaf.units X
+    exact affineRestrictionUnitsIso X
+  have e' : P ≅ U := (fullyFaithfulSheafToPresheaf (J X) A).preimageIso e
+  exact e' ≪≫ KummerUnitsSheaf.coordinateUnitSheafIso X
 
 private theorem unitsIso_hom (d : ℕ) :
     (KummerRelativeFull.unitsIso (X := X) d).hom =
@@ -60,7 +66,7 @@ private theorem affine_label (d : ℕ) :
     AffineEtaleSheafificationUnit.comparison_postcompose X _ (G X) g
   calc
     _ = (W X).map g ≫ u.hom := by
-      rw [← Category.assoc, (a X).homEquiv_naturality_right, he]
+      rw [← Category.assoc, (a X).homEquiv_naturality_right, he] <;> rfl
     _ = f ≫ (a X).unit.app (units X) := by
       change (W X).map g ≫ (affineRestrictionUnitsIso X).hom ≫ (a X).unit.app (units X) = _
       rw [← Category.assoc, AffineEtaleRootLabelCompatibility.label_affine k d]

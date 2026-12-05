@@ -1,4 +1,6 @@
 import Lean.Util.CollectAxioms
+import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Sheaf
+import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.HasExt
 import Mathlib.Algebra.Category.Grp.AB
 import Mathlib.Algebra.Category.Grp.Adjunctions
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal
@@ -6,6 +8,7 @@ import Mathlib.CategoryTheory.Sites.Adjunction
 import Mathlib.CategoryTheory.Sites.ConstantSheaf
 import Mathlib.CategoryTheory.Sites.DenseSubsite.InducedTopology
 import Mathlib.CategoryTheory.Sites.LeftExact
+import Mathlib.CategoryTheory.Sites.SheafCohomology.Basic
 import Mathlib.Topology.Sheaves.SheafCondition.Sites
 import PrimalitySheafVerification.ManuscriptAudit.PrincipalOpenSectionLoss
 
@@ -16,6 +19,11 @@ Paper 4, physical p. 107, Definition 3.12 applies the free abelian
 group objectwise and then sheafifies. Lemma 3.13 asserts finite-limit
 preservation. The actual terminal set sheaf has an envelope with at
 least two homomorphisms into the abelian skyscraper at (2).
+
+At physical p. 114, Proposition 3.19(i) repeats the finite-limit assertion
+and claims preservation of the existence of a nonzero class. The terminal
+set sheaf, with its unique global section, gives a nonzero degree-zero
+class in its actual free abelian envelope.
 -/
 
 namespace ManuscriptAudit.SheafFreeAbelianLimits
@@ -165,6 +173,36 @@ theorem paper4_freeAbelianEnvelope_principal_not_preservesFiniteLimits :
   change Nontrivial (PrincipalOpenSectionLoss.skyscraperAtTwo.obj.obj (op (⊤ : Opens SpecZ)))
   exact skyscraperTop_nontrivial
 
+local instance principalHasExt : HasExt.{0} (Sheaf principalSite G) :=
+  IsGrothendieckAbelian.hasExt _
+
+/-- Proposition 3.19(i), physical p. 114. The singleton set layer has exactly
+one global section, while its actual free abelian envelope has nonzero H⁰
+on the principal-open site. -/
+theorem paper4_principal_freeAbelianEnvelope_degreeZero_counterexample :
+    (Nonempty ((terminalSetSheaf principalSite).obj.obj (op principalTop)) ∧
+      Subsingleton ((terminalSetSheaf principalSite).obj.obj (op principalTop))) ∧
+    ∃ x : Sheaf.H ((freeAbelianEnvelope principalSite).obj
+        (terminalSetSheaf principalSite)) 0, x ≠ 0 := by
+  constructor
+  · change Nonempty PUnit ∧ Subsingleton PUnit
+    exact ⟨⟨PUnit.unit⟩, inferInstance⟩
+  · let E := (freeAbelianEnvelope principalSite).obj (terminalSetSheaf principalSite)
+    have hId : (𝟙 E : E ⟶ E) ≠ 0 := by
+      intro h
+      apply envelopeTerminal_not_terminal principalSite principalTop_isTerminal basisSkyscraper
+      · change Nontrivial
+          (PrincipalOpenSectionLoss.skyscraperAtTwo.obj.obj (op (⊤ : Opens SpecZ)))
+        exact skyscraperTop_nontrivial
+      · refine ⟨IsTerminal.ofUniqueHom (fun _ => 0) ?_⟩
+        intro Y g
+        rw [← Category.comp_id g, h, comp_zero]
+    let e := envelopeTerminalHomEquiv principalSite principalTop_isTerminal E
+    let c := (Sheaf.H.equiv₀ E principalTop_isTerminal).symm
+    letI : Nontrivial (Sheaf.H E 0) :=
+      ⟨⟨c (e (𝟙 E)), c (e 0), fun h => hId (e.injective (c.injective h))⟩⟩
+    exact exists_ne (0 : Sheaf.H E 0)
+
 end
 
 end ManuscriptAudit.SheafFreeAbelianLimits
@@ -180,7 +218,8 @@ run_cmd do
     ``ManuscriptAudit.SheafFreeAbelianLimits.paper4_freeAbelianEnvelope_zariski_not_preservesFiniteLimits,
     ``ManuscriptAudit.SheafFreeAbelianLimits.principalInclusion_coverDense,
     ``ManuscriptAudit.SheafFreeAbelianLimits.paper4_freeAbelianEnvelope_principalAdjunction,
-    ``ManuscriptAudit.SheafFreeAbelianLimits.paper4_freeAbelianEnvelope_principal_not_preservesFiniteLimits] do
+    ``ManuscriptAudit.SheafFreeAbelianLimits.paper4_freeAbelianEnvelope_principal_not_preservesFiniteLimits,
+    ``ManuscriptAudit.SheafFreeAbelianLimits.paper4_principal_freeAbelianEnvelope_degreeZero_counterexample] do
     let dependencies ← collectAxioms name
     let unexpected := dependencies.filter fun axiomName => !allowed.contains axiomName
     unless unexpected.isEmpty do

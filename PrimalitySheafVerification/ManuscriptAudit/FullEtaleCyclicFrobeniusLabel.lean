@@ -25,7 +25,7 @@ private abbrev C (X : Scheme.{0}) := constantSheaf X.smallEtaleTopology A
 
 private theorem constant_map_nsmul (X : Scheme.{0}) (M : A) (a : ℕ) :
     (C X).map (a • 𝟙 M) = a • 𝟙 ((C X).obj M) := by
-  let P := Functor.const X.Etaleᵒᵖ
+  let P : A ⥤ (X.Etaleᵒᵖ ⥤ A) := Functor.const X.Etaleᵒᵖ
   let L := presheafToSheaf X.smallEtaleTopology A
   letI : L.Additive := Functor.additive_of_preserves_binary_products L
   have h : P.map (a • 𝟙 M) = a • 𝟙 (P.obj M) := by
@@ -87,7 +87,7 @@ theorem cyclicUnitLabel_pullback (n m : ℕ)
         constantHOne_nsmul]
     _ = _ := by
       rw [← Sheaf.H.map_comp_apply]
-      exact (Sheaf.H.map (cyclicUnitLabel K l b' n) 1).map_nsmul y r
+      exact (Sheaf.H.map (cyclicUnitLabel K l b' n) 1).map_nsmul r y
 
 end
 
