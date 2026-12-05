@@ -42,9 +42,11 @@ private theorem map_apply_affine (a : A K) :
     f K m hm (j K a) = j K (affineMap K m hm a) :=
   congrArg (fun g : A K ⟶ P K ↦ g a) (affine_projectiveMap K m hm)
 
+set_option maxHeartbeats 3000000 in
 private theorem map_apply_line (b : L K) :
-    f K m hm (k K b) = k K (lineMap K m b) :=
-  congrArg (fun g : L K ⟶ P K ↦ g b) (line_projectiveMap K m hm)
+    f K m hm (k K b) = k K (lineMap K m b) := by
+  simpa only [Scheme.Hom.comp_apply] using
+    congrArg (fun g : L K ⟶ P K ↦ g b) (line_projectiveMap K m hm)
 
 /-- The native affine cusp open is invariant under the relative power. -/
 theorem affine_preimage : f K m hm ⁻¹ᵁ (j K).opensRange = (j K).opensRange := by
@@ -104,7 +106,8 @@ abbrev overlapInclusion : W K ⟶ P K :=
 theorem overlap_preimage :
     f K m hm ⁻¹ᵁ (overlapInclusion K).opensRange = (overlapInclusion K).opensRange := by
   have h : (overlapInclusion K).opensRange = (j K).opensRange ⊓ (k K).opensRange := by
-    rw [overlapInclusion, Scheme.Hom.opensRange_comp, Scheme.Hom.opensRange_pullbackFst,
+    change (pullback.fst (j K) (k K) ≫ j K).opensRange = _
+    rw [Scheme.Hom.opensRange_comp, Scheme.Hom.opensRange_pullbackFst,
       Scheme.Hom.image_preimage_eq_opensRange_inf]
   rw [h]
   ext x
@@ -116,7 +119,9 @@ theorem overlap_preimage :
 theorem overlap_isPullback :
     IsPullback (overlapEndomorphism K m) (overlapInclusion K) (overlapInclusion K) (f K m hm) := by
   apply IsOpenImmersion.isPullback
-  · rw [overlapInclusion, Category.assoc, affine_projectiveMap, ← Category.assoc,
+  · change overlapEndomorphism K m ≫ (pullback.fst (j K) (k K) ≫ j K) =
+        (pullback.fst (j K) (k K) ≫ j K) ≫ f K m hm
+    rw [Category.assoc, affine_projectiveMap, ← Category.assoc,
       ← overlapEndomorphism_fst K m hm, Category.assoc]
   · exact overlap_preimage K m hm
 

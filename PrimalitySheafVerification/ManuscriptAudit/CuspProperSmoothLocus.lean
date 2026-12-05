@@ -1,4 +1,5 @@
 import Lean.Util.CollectAxioms
+import Mathlib.AlgebraicGeometry.Noetherian
 import PrimalitySheafVerification.ManuscriptAudit.AffineCuspSmoothPuncture
 import PrimalitySheafVerification.ManuscriptAudit.CuspProperEtaleLocalization
 import PrimalitySheafVerification.ManuscriptAudit.CuspRelativePowerOpenRanges
@@ -63,12 +64,16 @@ theorem lineOpen_toBase :
   apply RingHom.ext
   exact evaluation_constants K
 
+local instance cuspLocallyOfFinitePresentation : LocallyOfFinitePresentation (projectiveCuspToBase K) := by
+  letI : IsProper (projectiveCuspToBase K) := CuspProperCompactification.projectiveCusp_isProper K
+  infer_instance
+
 private theorem smooth_preimage_line :
     (lineOpen K) ⁻¹ᵁ (projectiveCuspToBase K).smoothLocus = ⊤ := by
   rw [(lineOpen K).preimage_smoothLocus_eq (projectiveCuspToBase K), lineOpen_toBase]
   haveI : Smooth (Spec.map (CommRingCat.ofHom (algebraMap K (Polynomial K)))) :=
     (HasRingHomProperty.Spec_iff (P := @Smooth)).mpr
-      (RingHom.smooth_algebraMap.mpr ⟨inferInstance, inferInstance⟩)
+      (RingHom.smooth_algebraMap.mpr (show Algebra.Smooth K (Polynomial K) from {}))
   exact Scheme.Hom.smoothLocus_eq_top _
 
 private theorem smooth_preimage_affine :

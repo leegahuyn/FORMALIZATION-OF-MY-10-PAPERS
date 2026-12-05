@@ -31,8 +31,8 @@ variable (M : Type) [AddCommGroup M] [TopologicalSpace M] [IsTopologicalAddGroup
 /-- The actual rational singular point's coefficient image has no positive cohomology. -/
 theorem rationalImage_H_succ (n : ℕ) :
     Subsingleton (Sheaf.H (functionsOver M (projectiveOrigin K)) (n + 1)) := by
-  letI : (directImage (projectiveOrigin K) AddCommGrpCat.{1}).PreservesEpimorphisms where
-    preserves a := NodalProetaleRationalImage.map_epi K a
+  letI : (directImage (projectiveOrigin K) AddCommGrpCat.{1}).PreservesEpimorphisms :=
+    { preserves := fun a => NodalProetaleRationalImage.map_epi K a }
   letI := ProetaleAlgebraicallyClosedCohomology.H_succ_subsingleton K
     (functions M (Spec (CommRingCat.of K))) n
   exact (continuousEquiv (projectiveOrigin K) M (n + 1)).injective.subsingleton
@@ -49,8 +49,8 @@ def normalizationEquiv (h2 : (2 : K) ≠ 0)
     rationalImage_H_succ K M n
   have hTarget : Subsingleton (Sheaf.H S.X₃ (n + 2)) :=
     rationalImage_H_succ K M (n + 1)
-  letI : (directImage (normalizationMap K) AddCommGrpCat.{1}).PreservesEpimorphisms where
-    preserves a := NodalProetaleProperNormalization.map_epi K h2 a
+  letI : (directImage (normalizationMap K) AddCommGrpCat.{1}).PreservesEpimorphisms :=
+    { preserves := fun a => NodalProetaleProperNormalization.map_epi K h2 a }
   exact (ProetaleHigherShortExactEquiv.equivalence S hS (n + 1) hSource hTarget).trans
     (continuousEquiv (normalizationMap K) M (n + 2))
 
@@ -73,6 +73,7 @@ open Lean Elab Command in
 run_cmd do
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   for name in [``ManuscriptAudit.NodalNativeHigherNormalization.rationalImage_H_succ,
+      ``ManuscriptAudit.NodalNativeHigherNormalization.normalizationEquiv,
       ``ManuscriptAudit.NodalNativeHigherNormalization.discreteEquiv,
       ``ManuscriptAudit.NodalNativeHigherNormalization.adicEquiv] do
     let ax ← collectAxioms name

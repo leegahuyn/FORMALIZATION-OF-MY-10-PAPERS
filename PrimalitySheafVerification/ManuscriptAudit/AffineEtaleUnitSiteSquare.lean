@@ -65,12 +65,10 @@ private theorem unit_component (D : U.AffineEtale) :
     rw [Category.comp_id]
   rw [hu, restrictionPresheafIso_natural j (basisUnitsIso X).hom D, comparison_hom]
   have hₐ : (G X).obj.map a = 𝟙 _ := by
-    change (Scheme.Γ ⋙ ringUnits).map (𝟙 ((Scheme.AffineEtale.Spec U).obj D).left).op = _
-    rw [op_id, Functor.map_id]
-  rw [hₐ, Category.comp_id]
-  change _ ≫ (basisUnitsIso X).hom.hom.app (op ((affinePostcompose j).obj D)) =
-    _ ≫ 𝟙 _ ≫ (basisUnitsIso U).hom.hom.app (op D)
-  rw [Category.id_comp] <;> rfl
+    change (Scheme.Γ ⋙ ringUnits).map (𝟙 (op ((Scheme.AffineEtale.Spec U).obj D).left)) = _
+    exact Functor.map_id (Scheme.Γ ⋙ ringUnits) _
+  have hRight : (u j).hom.app (op ((Scheme.AffineEtale.Spec U).obj D)) = 𝟙 _ := rfl
+  simp only [hₐ, hRight, Category.assoc, Category.id_comp] <;> rfl
 
 variable (A S : Type) [CommRing A] [CommRing S] [Algebra A S]
 private abbrev SpecOf (R : Type) [CommRing R] := Spec (CommRingCat.of R)

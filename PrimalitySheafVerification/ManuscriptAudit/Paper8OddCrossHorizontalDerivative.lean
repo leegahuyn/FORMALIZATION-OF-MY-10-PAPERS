@@ -1,5 +1,6 @@
 import Lean.Util.CollectAxioms
 import Mathlib.Analysis.Calculus.SmoothSeries
+import Mathlib.Analysis.Normed.Module.Convex
 import PrimalitySheafVerification.ManuscriptAudit.Paper8OddCrossDerivativeBound
 import PrimalitySheafVerification.ManuscriptAudit.Paper8OddCrossPoincareUnfold
 
@@ -145,15 +146,130 @@ theorem hasDerivAt_oddCross_rowSum_horizontal (s : ℂ) (hs : 1 < s.re)
   exact Filter.Eventually.of_forall fun t =>
     tsum_congr fun i => (oddCrossAmbientTerm_coe s (pointAtHeight t hy) i).symm
 
+private theorem oddCrossAmbientTerm_directional_bound (s : ℂ) (z : ℍ) (i : CrossIndex) (v : ℂ) :
+    let w : ℍ := scaledCrossMatrix i.2.1 • translatePoint i.2.2 z
+    z.im * ‖fderiv ℝ (oddCrossAmbientTerm s i) (z : ℂ) v‖ ≤
+      (‖s‖ + w.im * ‖oddCrossPhaseSlope‖ + 1 / 2) * ‖v‖ * ‖oddCrossSeed s z i‖ := by
+  dsimp only
+  let w : ℍ := scaledCrossMatrix i.2.1 • translatePoint i.2.2 z
+  let Q := (Complex.I / 4) * (v.re : ℂ) * oddCrossAmbientTerm s i z
+  have hC : (z.im : ℂ) * fderiv ℝ (oddCrossAmbientTerm s i) (z : ℂ) v =
+      maassCovariantValue (oddCrossAmbientTerm s i) z v - Q := by
+    unfold maassCovariantValue Q
+    rw [add_sub_cancel_right]
+  have hRe : ‖(v.re : ℂ)‖ ≤ ‖v‖ := by
+    simpa only [Complex.norm_real, Real.norm_eq_abs] using Complex.abs_re_le_norm v
+  have hQ : ‖Q‖ ≤ ((1 / 4 : ℝ) * ‖v‖) * ‖oddCrossSeed s z i‖ := by
+    simp only [Q, oddCrossAmbientTerm_coe, norm_mul, norm_quarterI, actualCrossPhase_norm, one_mul]
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hRe (by norm_num)) (norm_nonneg _)
+  calc
+    _ = ‖(z.im : ℂ) * fderiv ℝ (oddCrossAmbientTerm s i) (z : ℂ) v‖ := by
+      simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos z.im_pos]
+    _ ≤ ‖maassCovariantValue (oddCrossAmbientTerm s i) z v‖ + ‖Q‖ := by
+      rw [hC]
+      exact norm_sub_le _ _
+    _ ≤ ((‖s‖ + w.im * ‖oddCrossPhaseSlope‖ + 1 / 4) * ‖v‖) * ‖oddCrossSeed s z i‖ +
+        ((1 / 4 : ℝ) * ‖v‖) * ‖oddCrossSeed s z i‖ :=
+      add_le_add (norm_oddCrossAmbientTerm_covariantValue s z i v) hQ
+    _ = _ := by ring
+
+set_option maxHeartbeats 2200000 in
+/-- The cross-row sum admits the normally convergent spatial derivative in both real directions. -/
+theorem hasFDerivAt_oddCrossAmbient_rowSum (s : ℂ) (hs : 1 < s.re) (z : ℍ) :
+    HasFDerivAt (fun p : ℂ => ∑' i : CrossIndex, oddCrossAmbientTerm s i p)
+      (∑' i : CrossIndex, fderiv ℝ (oddCrossAmbientTerm s i) (z : ℂ)) (z : ℂ) := by
+  let ρ : ℝ := z.im / 2
+  let b : ℝ := z.im + ρ
+  let R : ℝ := |z.re| + ρ
+  let U := Metric.ball (z : ℂ) ρ
+  have hρ : 0 < ρ := half_pos z.im_pos
+  have hz : (z : ℂ) ∈ U := Metric.mem_ball_self hρ
+  have hBox (p : ℂ) (hp : p ∈ U) : ρ ≤ p.im ∧ p.im ≤ b ∧ |p.re| ≤ R := by
+    have hDist : ‖p - (z : ℂ)‖ < ρ := by
+      simpa only [dist_eq_norm] using
+        (Metric.mem_ball.mp (show p ∈ Metric.ball (z : ℂ) ρ from hp))
+    have hIm := abs_lt.mp ((Complex.abs_im_le_norm (p - (z : ℂ))).trans_lt hDist)
+    rw [Complex.sub_im, UpperHalfPlane.coe_im] at hIm
+    have hRe := (Complex.abs_re_le_norm (p - (z : ℂ))).trans hDist.le
+    rw [Complex.sub_re, UpperHalfPlane.coe_re] at hRe
+    refine ⟨?_, ?_, ?_⟩
+    · dsimp [ρ] at hIm ⊢
+      linarith [hIm.1]
+    · dsimp [b]
+      linarith [hIm.2]
+    · have hAbs : |p.re| ≤ |p.re - z.re| + |z.re| := by
+        simpa only [sub_add_cancel] using abs_add_le (p.re - z.re) z.re
+      exact hAbs.trans (add_le_add hRe le_rfl)
+  obtain ⟨M, hM, hRowHeight⟩ := exists_summable_crossHeightMajorant_on_box
+    (σ := s.re) (b := b) (R := R) hs hρ
+  have hMnn (i : CrossIndex) : 0 ≤ M i := by
+    have h := hBox (z : ℂ) hz
+    exact (Real.rpow_nonneg (by exact (scaledCrossMatrix i.2.1 •
+      translatePoint i.2.2 z : ℍ).im_pos.le) _).trans (hRowHeight z h.1 h.2.1 h.2.2 i)
+  let H : ℝ := 1 + ∑' i : CrossIndex, M i
+  have hH : 0 ≤ H := add_nonneg zero_le_one (tsum_nonneg hMnn)
+  let C : ℝ := (‖s‖ + H * ‖oddCrossPhaseSlope‖ + 1 / 2) / ρ
+  have hC : 0 ≤ C := by
+    unfold C
+    positivity
+  have hDiff (i : CrossIndex) (p : ℂ) (hp : p ∈ U) :
+      HasFDerivAt (oddCrossAmbientTerm s i) (fderiv ℝ (oddCrossAmbientTerm s i) p) p :=
+    (ambientTerm_differentiableAt s ⟨p, hρ.trans_le (hBox p hp).1⟩ i).hasFDerivAt
+  have hDNorm (i : CrossIndex) (p : ℂ) (hp : p ∈ U) :
+      ‖fderiv ℝ (oddCrossAmbientTerm s i) p‖ ≤ C * M i := by
+    let v : ℍ := ⟨p, hρ.trans_le (hBox p hp).1⟩
+    let w : ℍ := scaledCrossMatrix i.2.1 • translatePoint i.2.2 v
+    have h := hBox p hp
+    have hW : w.im ^ s.re ≤ M i := hRowHeight v h.1 h.2.1 h.2.2 i
+    have hHeight : w.im ≤ H := by
+      have hMle : M i ≤ ∑' i : CrossIndex, M i := hM.le_tsum i (fun j _ => hMnn j)
+      by_cases hOne : 1 ≤ w.im
+      · have hPow : w.im ≤ w.im ^ s.re := by
+          simpa only [Real.rpow_one] using Real.rpow_le_rpow_of_exponent_le hOne hs.le
+        exact (hPow.trans (hW.trans hMle)).trans (by dsimp [H]; linarith)
+      · exact (le_of_not_ge hOne).trans (by dsimp [H]; linarith [tsum_nonneg hMnn])
+    have hSeed : ‖oddCrossSeed s v i‖ ≤ M i := (oddCrossSeed_norm_le s v i).trans hW
+    have hCoeff :
+        ‖s‖ + w.im * ‖oddCrossPhaseSlope‖ + 1 / 2 ≤ ‖s‖ + H * ‖oddCrossPhaseSlope‖ + 1 / 2 := by
+      linarith [mul_le_mul_of_nonneg_right hHeight (norm_nonneg oddCrossPhaseSlope)]
+    change ‖fderiv ℝ (oddCrossAmbientTerm s i) (v : ℂ)‖ ≤ C * M i
+    apply ContinuousLinearMap.opNorm_le_bound _ (mul_nonneg hC (hMnn i))
+    intro d
+    have hRaw := oddCrossAmbientTerm_directional_bound s v i d
+    have hTyped : v.im * ‖fderiv ℝ (oddCrossAmbientTerm s i) (v : ℂ) d‖ ≤
+        (‖s‖ + w.im * ‖oddCrossPhaseSlope‖ + 1 / 2) * ‖d‖ * ‖oddCrossSeed s v i‖ := hRaw
+    have hMain : ρ * ‖fderiv ℝ (oddCrossAmbientTerm s i) (v : ℂ) d‖ ≤
+        (‖s‖ + H * ‖oddCrossPhaseSlope‖ + 1 / 2) * ‖d‖ * M i := by
+      calc
+        _ ≤ v.im * ‖fderiv ℝ (oddCrossAmbientTerm s i) (v : ℂ) d‖ :=
+          mul_le_mul_of_nonneg_right h.1 (norm_nonneg _)
+        _ ≤ _ := hTyped
+        _ ≤ _ := mul_le_mul (mul_le_mul_of_nonneg_right hCoeff (norm_nonneg _)) hSeed
+          (norm_nonneg _) (by positivity)
+    unfold C
+    rw [div_mul_eq_mul_div₀, div_mul_eq_mul_div₀]
+    apply (le_div_iff₀ hρ).2
+    calc
+      _ = ρ * ‖fderiv ℝ (oddCrossAmbientTerm s i) (v : ℂ) d‖ := mul_comm _ _
+      _ ≤ (‖s‖ + H * ‖oddCrossPhaseSlope‖ + 1 / 2) * ‖d‖ * M i := hMain
+      _ = _ := by ring
+  have hSum : Summable (fun i : CrossIndex => oddCrossAmbientTerm s i (z : ℂ)) := by
+    apply Summable.of_norm
+    simpa only [oddCrossAmbientTerm_coe] using actualOddCrossSeries_summable s hs z
+  exact hasFDerivAt_tsum_of_isPreconnected (hM.mul_left C) Metric.isOpen_ball
+    (convex_ball (z : ℂ) ρ).isPreconnected hDiff hDNorm hz hSum hz
+
 end
 end ManuscriptAudit.Paper8OddCrossHorizontalDerivative
 
 open Lean Elab Command in
 run_cmd do
-  let name := ``ManuscriptAudit.Paper8OddCrossHorizontalDerivative.hasDerivAt_oddCross_rowSum_horizontal
-  let ax ← collectAxioms name
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
-  let bad := ax.filter fun x => !allowed.contains x
-  unless bad.isEmpty do
-    throwError m!"{name} depends on unexpected axioms {bad}"
-  logInfo m!"{name} uses {ax}"
+  for name in [
+      ``ManuscriptAudit.Paper8OddCrossHorizontalDerivative.hasDerivAt_oddCross_rowSum_horizontal,
+      ``ManuscriptAudit.Paper8OddCrossHorizontalDerivative.hasFDerivAt_oddCrossAmbient_rowSum] do
+    let ax ← collectAxioms name
+    let bad := ax.filter fun x => !allowed.contains x
+    unless bad.isEmpty do
+      throwError m!"{name} depends on unexpected axioms {bad}"
+    logInfo m!"{name} uses {ax}"

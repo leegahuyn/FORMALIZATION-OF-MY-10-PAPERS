@@ -43,11 +43,14 @@ def affineCycle : P W →+ (HeightOneSpectrum W.CoordinateRing →₀ ℤ) :=
   (openQuotientCycle K W.CoordinateRing W.FunctionField (affineOpen W) (genericPoint W)
     rfl).toAddMonoidHom.comp ((quotient W).obj.map (openArrow (affineOpen W)).op).hom
 
+set_option maxRecDepth 4000 in
+set_option maxHeartbeats 3500000 in
 /-- The actual finite divisor cycle on the genuine infinity neighborhood. -/
-def neighborhoodCycle : P W →+ (HeightOneSpectrum (N W) →₀ ℤ) :=
-  (openQuotientCycle K (N W) W.FunctionField (neighborhoodOpen W) (genericPoint W)
-    (genericPoint_factors_infinity W)).toAddMonoidHom.comp
-    ((quotient W).obj.map (openArrow (neighborhoodOpen W)).op).hom
+def neighborhoodCycle : P W →+ (HeightOneSpectrum (N W) →₀ ℤ) := by
+  let e := openQuotientCycle K (N W) W.FunctionField (neighborhoodOpen W) (genericPoint W)
+    (genericPoint_factors_infinity W)
+  let restriction := ((quotient W).obj.map (openArrow (neighborhoodOpen W)).op).hom
+  exact e.toAddMonoidHom.comp restriction
 
 /-- The genuine coefficient of the unique point at infinity. -/
 def infinityMultiplicity : (HeightOneSpectrum (N W) →₀ ℤ) →+ ℤ where

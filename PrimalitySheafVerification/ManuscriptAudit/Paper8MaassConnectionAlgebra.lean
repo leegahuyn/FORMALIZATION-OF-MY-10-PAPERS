@@ -62,6 +62,22 @@ theorem realLinear_complex_unitRotation_energy (A : ℂ →L[ℝ] ℂ) {r : ℂ}
       ring
     _ = _ := by rw [hUnit, one_mul]
 
+/-- The sesquilinear cross term is independent of a unit rotation of the real tangent frame. -/
+theorem realLinear_complex_unitRotation_pairing (A B : ℂ →L[ℝ] ℂ) {r : ℂ} (hr : ‖r‖ = 1) :
+    (starRingEnd ℂ) (A r) * B r + (starRingEnd ℂ) (A (Complex.I * r)) * B (Complex.I * r) =
+      (starRingEnd ℂ) (A 1) * B 1 + (starRingEnd ℂ) (A Complex.I) * B Complex.I := by
+  have hUnit : r.re ^ 2 + r.im ^ 2 = 1 := by rw [← complex_norm_sq, hr, one_pow]
+  calc
+    _ = ((r.re ^ 2 + r.im ^ 2 : ℝ) : ℂ) *
+        ((starRingEnd ℂ) (A 1) * B 1 + (starRingEnd ℂ) (A Complex.I) * B Complex.I) := by
+      rw [realLinear_complex_components A r, realLinear_complex_components A (Complex.I * r),
+        realLinear_complex_components B r, realLinear_complex_components B (Complex.I * r)]
+      simp only [Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im, zero_mul, mul_zero, one_mul, mul_one,
+        zero_sub, sub_zero, zero_add, add_zero, map_add, map_mul, Complex.conj_ofReal, Complex.ofReal_add,
+        Complex.ofReal_pow, Complex.ofReal_neg]
+      ring
+    _ = _ := by rw [hUnit, Complex.ofReal_one, one_mul]
+
 end
 end ManuscriptAudit.Paper8MaassConnectionAlgebra
 
@@ -70,7 +86,8 @@ run_cmd do
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   for name in [
       ``ManuscriptAudit.Paper8MaassConnectionAlgebra.hyperbolic_connection_correction_cancel,
-      ``ManuscriptAudit.Paper8MaassConnectionAlgebra.realLinear_complex_unitRotation_energy] do
+      ``ManuscriptAudit.Paper8MaassConnectionAlgebra.realLinear_complex_unitRotation_energy,
+      ``ManuscriptAudit.Paper8MaassConnectionAlgebra.realLinear_complex_unitRotation_pairing] do
     let ax ← collectAxioms name
     let bad := ax.filter fun x => !allowed.contains x
     unless bad.isEmpty do

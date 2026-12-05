@@ -10,12 +10,13 @@ import PrimalitySheafVerification.ManuscriptAudit.Paper8EtaCuspWidths
 
 namespace ManuscriptAudit.Paper8OddCrossPoincareConvergence
 
+open Filter Set
 open UpperHalfPlane Paper8OddCrossCuspNormalization Paper8NormalizedKloostermanRows
 open Paper8OddCrossScaledRows Paper8OddCrossPoincareKernel Paper8OddCrossPoincareHeight
 open Paper8OddCrossCuspActualMultiplier Paper8EtaPhaseCocycle Paper8EtaHalfWeightPhase
 open Paper8ActualEtaSquaredModularity Paper8OddCrossCuspRows Paper8EtaCuspWidths
 open Paper8EtaInverseWeightedVanishing (levelCharacter_sq)
-open scoped MatrixGroups
+open scoped MatrixGroups Topology
 
 noncomputable section
 
@@ -133,7 +134,7 @@ theorem oddCrossSeed_eq_poincareSeed (s : ℂ) (z : ℍ) (i : CrossIndex) :
   have hw : MaassLaplacian.complexPoint w.re w.im = (w : ℂ) := Complex.re_add_im w
   rw [Paper8MaassPoincareSeed.poincareSeed_eq_exponential, hw]
 
-private theorem oddCrossSeed_norm_le (s : ℂ) (z : ℍ) (i : CrossIndex) :
+theorem oddCrossSeed_norm_le (s : ℂ) (z : ℍ) (i : CrossIndex) :
     ‖oddCrossSeed s z i‖ ≤ (scaledCrossMatrix i.2.1 • translatePoint i.2.2 z : ℍ).im ^ s.re := by
   let w : ℍ := scaledCrossMatrix i.2.1 • translatePoint i.2.2 z
   change ‖(w.im : ℂ) ^ s * exponentialPhase ((oddInfinityFrequency : ℂ) * (w : ℂ))‖ ≤ w.im ^ s.re
@@ -237,6 +238,58 @@ theorem exists_summable_crossMajorant_on_unit_strip (s : ℂ) (hs : 1 < s.re) {y
   push_cast
   gcongr <;> unfold shiftMajorant <;> positivity
 
+/-- A fixed box in the upper half-plane has a summable majorant for the row heights. -/
+theorem exists_summable_crossHeightMajorant_on_box {σ a b R : ℝ} (hσ : 1 < σ) (ha : 0 < a) :
+    ∃ M : CrossIndex → ℝ, Summable M ∧
+      ∀ (z : ℍ), a ≤ z.im → z.im ≤ b → |z.re| ≤ R → ∀ i : CrossIndex,
+        (scaledCrossMatrix i.2.1 • translatePoint i.2.2 z : ℍ).im ^ σ ≤ M i := by
+  let K : ℝ := 2 + 2 * (R + 2) ^ 2 / a ^ 2
+  let C : ℝ := (b * K) ^ σ * (2 : ℝ) ^ (-2 * σ)
+  let M : CrossIndex → ℝ := fun i => C * crossMajorant σ (majorantIndex i)
+  have hSummable : Summable M :=
+    ((crossMajorant_summable hσ).comp_injective majorantIndex_injective).mul_left C
+  refine ⟨M, hSummable, fun z hLo hHi hX i => ?_⟩
+  rcases i with ⟨D, A, n⟩
+  have hHeight : crossHeightConstant z ≤ K := by
+    unfold crossHeightConstant K
+    apply add_le_add le_rfl
+    have hX₂ : |z.re| + 2 ≤ R + 2 := by linarith
+    have hSq : (|z.re| + 2) ^ 2 ≤ (R + 2) ^ 2 :=
+      pow_le_pow_left₀ (by positivity) hX₂ 2
+    calc
+      _ ≤ 2 * (R + 2) ^ 2 / z.im ^ 2 :=
+        div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hSq (by norm_num)) (sq_nonneg _)
+      _ ≤ _ := div_le_div_of_nonneg_left (by positivity) (sq_pos_of_pos ha) (pow_le_pow_left₀ ha.le hLo 2)
+  have hK : 0 ≤ K := by unfold K; positivity
+  have hRect : z.im * crossHeightConstant z ≤ b * K :=
+    (mul_le_mul_of_nonneg_left hHeight z.im_pos.le).trans (mul_le_mul_of_nonneg_right hHi hK)
+  have hPow : (z.im * crossHeightConstant z) ^ σ ≤ (b * K) ^ σ :=
+    Real.rpow_le_rpow (mul_nonneg z.im_pos.le (crossHeightConstant_pos z).le) hRect (by linarith)
+  refine (scaledCross_rpow_le (by linarith) (Nat.succ_pos D) A z n).trans ?_
+  unfold M C crossMajorant majorantIndex
+  push_cast
+  gcongr <;> unfold shiftMajorant <;> positivity
+
+/-- The cutoff row sum has one finite supporting index set throughout each upper-half-plane box. -/
+theorem exists_finite_crossHeightCutoff_rows_on_box {q a b R : ℝ} (hq : 0 < q) (ha : 0 < a) :
+    ∃ S : Finset CrossIndex, ∀ (z : ℍ), a ≤ z.im → z.im ≤ b → |z.re| ≤ R →
+      ∀ i : CrossIndex, q < (scaledCrossMatrix i.2.1 • translatePoint i.2.2 z : ℍ).im → i ∈ S := by
+  classical
+  obtain ⟨M, hM, hBounds⟩ := exists_summable_crossHeightMajorant_on_box
+    (σ := 2) (b := b) (R := R) (by norm_num) ha
+  have hEv : ∀ᶠ i : CrossIndex in cofinite, M i < q ^ 2 :=
+    hM.tendsto_cofinite_zero.eventually (Iio_mem_nhds (sq_pos_of_pos hq))
+  have hFinite : {i : CrossIndex | ¬ M i < q ^ 2}.Finite := Filter.eventually_cofinite.mp hEv
+  refine ⟨hFinite.toFinset, fun z hLo hHi hX i hi => ?_⟩
+  apply hFinite.mem_toFinset.mpr
+  have h := hBounds z hLo hHi hX i
+  rw [Real.rpow_two] at h
+  let w : ℍ := scaledCrossMatrix i.2.1 • translatePoint i.2.2 z
+  have hDiff : 0 < w.im - q := sub_pos.mpr hi
+  have hSq : q ^ 2 < w.im ^ 2 := by
+    nlinarith [mul_pos hDiff (add_pos w.im_pos hq)]
+  exact not_lt_of_ge (hSq.le.trans h)
+
 end
 end ManuscriptAudit.Paper8OddCrossPoincareConvergence
 
@@ -245,7 +298,9 @@ run_cmd do
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   for name in [
       ``ManuscriptAudit.Paper8OddCrossPoincareConvergence.actualOddCrossSeries_summable,
-      ``ManuscriptAudit.Paper8OddCrossPoincareConvergence.oddCrossSeed_eq_poincareSeed] do
+      ``ManuscriptAudit.Paper8OddCrossPoincareConvergence.oddCrossSeed_eq_poincareSeed,
+      ``ManuscriptAudit.Paper8OddCrossPoincareConvergence.exists_summable_crossHeightMajorant_on_box,
+      ``ManuscriptAudit.Paper8OddCrossPoincareConvergence.exists_finite_crossHeightCutoff_rows_on_box] do
     let ax ← collectAxioms name
     let bad := ax.filter fun x => !allowed.contains x
     unless bad.isEmpty do

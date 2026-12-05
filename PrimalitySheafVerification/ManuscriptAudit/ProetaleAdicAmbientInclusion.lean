@@ -50,6 +50,28 @@ private theorem restriction_inv
   apply (cancel_mono w.hom).mp
   rw [Category.assoc, ← h, e.inv_hom_id, w.inv_hom_id]
 
+set_option maxHeartbeats 3200000 in
+/-- The explicit native extension map is the counit of the sheaf adjunction. -/
+theorem extensionRestrictionMap_eq_counit (F : P X) :
+    extensionRestrictionMap j F = (abelianExtensionByZeroAdjunction j).counit.app F := by
+  let J := Scheme.ProEt.topology X
+  let G := OpenProetaleExtension.proetalePostcompose j
+  letI := OpenProetaleExtension.postcomposeContinuous j
+  letI := OpenProetaleExtension.hasLeftKanExtension j A
+  have hSheaf : (sheafificationAdjunction J A).counit.app F = (sheafificationIso F).inv := by
+    ext1
+    change ((sheafificationAdjunction J A).counit.app F).hom = (isoSheafify J F.property).inv
+    rw [sheafificationAdjunction_counit_app_val, isoSheafify_inv]
+  symm
+  change (𝟭 (P X)).map
+      ((((G.op.lanAdjunction A).comp (sheafificationAdjunction J A)).restrictFullyFaithful
+        (fullyFaithfulSheafToPresheaf (Scheme.ProEt.topology U) A)
+        (Functor.FullyFaithful.id _) (Iso.refl _) (Iso.refl _)).counit.app F) =
+    extensionRestrictionMap j F
+  rw [Adjunction.map_restrictFullyFaithful_counit_app]
+  simp only [Iso.refl_inv, NatTrans.id_app, Functor.map_id, Category.id_comp,
+    Adjunction.comp_counit_app, hSheaf] <;> rfl
+
 private theorem counit_ambient
     (M : Type) [AddCommGroup M] [TopologicalSpace M] [IsTopologicalAddGroup M]
     {F : P X} (inc : F ⟶ functions M X)
@@ -59,7 +81,7 @@ private theorem counit_ambient
       ambient M j := by
   let a := abelianExtensionByZeroAdjunction j
   apply (a.homEquiv (functions M U) (functions M X)).injective
-  rw [a.homEquiv_naturality_right]
+  rw [a.homEquiv_naturality_right, extensionRestrictionMap_eq_counit]
   change (a.homEquiv (functions M U) F) ((extensionByZero j A).map e.inv ≫ a.counit.app F) ≫
     (restriction j A).map inc = _
   rw [← a.homEquiv_counit, Equiv.apply_symm_apply]
@@ -145,7 +167,8 @@ end ManuscriptAudit.ProetaleAdicAmbientInclusion
 open Lean Elab Command in
 run_cmd do
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
-  for n in [``ManuscriptAudit.ProetaleAdicAmbientInclusion.single_injective,
+  for n in [``ManuscriptAudit.ProetaleAdicAmbientInclusion.extensionRestrictionMap_eq_counit,
+      ``ManuscriptAudit.ProetaleAdicAmbientInclusion.single_injective,
       ``ManuscriptAudit.ProetaleAdicAmbientInclusion.pair_injective] do
     let ax ← collectAxioms n
     unless ax.all (fun a ↦ allowed.contains a) do

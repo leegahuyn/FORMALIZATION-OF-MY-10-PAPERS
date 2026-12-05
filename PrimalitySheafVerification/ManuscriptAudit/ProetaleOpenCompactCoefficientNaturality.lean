@@ -1,6 +1,7 @@
 import Lean.Util.CollectAxioms
 import PrimalitySheafVerification.ManuscriptAudit.ProetaleOpenContinuousPullback
 import PrimalitySheafVerification.ManuscriptAudit.ProetaleDiscreteConstant
+import PrimalitySheafVerification.ManuscriptAudit.ProetaleConstantRestriction
 
 /-! Pullback with compact support along an actual cartesian square of opens
 commutes with a continuous coefficient map. The same construction on a
@@ -114,7 +115,8 @@ end ManuscriptAudit.ProetaleOpenCompactCoefficientNaturality
 open Lean Elab Command in
 run_cmd do
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
-  for n in [``ManuscriptAudit.ProetaleOpenCompactCoefficientNaturality.compact_natural,
+  for n in [``ManuscriptAudit.ProetaleOpenCompactCoefficientNaturality.directImage_natural,
+      ``ManuscriptAudit.ProetaleOpenCompactCoefficientNaturality.compact_natural,
       ``ManuscriptAudit.ProetaleOpenCompactCoefficientNaturality.discrete_cohomology_comparison] do
     let ax ← collectAxioms n
     unless ax.all (fun a ↦ allowed.contains a) do

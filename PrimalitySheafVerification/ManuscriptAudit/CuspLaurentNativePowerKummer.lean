@@ -62,20 +62,26 @@ theorem units_exponent (m : ℕ) (i : ℤ) :
 
 variable (d : ℕ) [NeZero (d : K)]
 
-local instance residueOrder : NeZero d := NeZero.of_neZero_natCast K
 
 /-- The same formula holds for the actual Kummer boundary of the unit. -/
 theorem boundary_exponent (m : ℕ) (i : ℤ) :
+    letI : NeZero d := NeZero.of_neZero_natCast K
     kernelMap (overlapMap K m) d 1 (kernelBoundary (k K) d (exponentUnit K i)) =
       kernelBoundary (k K) d (exponentUnit K (i * (m : ℤ))) := by
+  letI : NeZero d := NeZero.of_neZero_natCast K
   rw [kernelBoundary_natural (overlapMap K m) (k K) (k K) d, units_exponent]
 
 /-- The native categorical Kummer kernel is the cyclic exponent quotient. -/
-def kernelCyclicEquiv : ZMod d ≃+ Sheaf.H (kernel (power (W K) d)) 1 :=
+def kernelCyclicEquiv :
+    letI : NeZero d := NeZero.of_neZero_natCast K
+    ZMod d ≃+ Sheaf.H (kernel (power (W K) d)) 1 :=
+  letI : NeZero d := NeZero.of_neZero_natCast K
   (cyclicToRootsHOne K d).trans (cohomologyIso (constantKernelIso (k K) d) 1)
 
 private theorem kernelCyclic_intCast (i : ℤ) :
+    letI : NeZero d := NeZero.of_neZero_natCast K
     kernelCyclicEquiv K d (i : ZMod d) = kernelBoundary (k K) d (exponentUnit K i) := by
+  letI : NeZero d := NeZero.of_neZero_natCast K
   change cohomologyIso (constantKernelIso (k K) d) 1 (cyclicToRootsHOne K d (i : ZMod d)) = _
   rw [cyclicToRootsHOne_intCast]
   change cohomologyIso (constantKernelIso (k K) d) 1
@@ -86,13 +92,21 @@ private theorem kernelCyclic_intCast (i : ℤ) :
 set_option maxHeartbeats 5200000 in
 /-- The actual relative power map multiplies the native Kummer degree-one class by m. -/
 theorem kernelMap_scalar (m : ℕ) (a : ZMod d) :
+    letI : NeZero d := NeZero.of_neZero_natCast K
     kernelMap (overlapMap K m) d 1 (kernelCyclicEquiv K d a) =
       m • kernelCyclicEquiv K d a := by
+  letI : NeZero d := NeZero.of_neZero_natCast K
   obtain ⟨i, rfl⟩ := ZMod.intCast_surjective a
   have h : ((i * (m : ℤ) : ℤ) : ZMod d) = m • (i : ZMod d) := by
     rw [Int.cast_mul, Int.cast_natCast, nsmul_eq_mul, mul_comm]
-  rw [← map_nsmul (kernelCyclicEquiv K d), ← h, kernelCyclic_intCast, kernelCyclic_intCast,
-    boundary_exponent]
+  calc
+    _ = kernelMap (overlapMap K m) d 1 (kernelBoundary (k K) d (exponentUnit K i)) :=
+      congrArg (kernelMap (overlapMap K m) d 1) (kernelCyclic_intCast K d i)
+    _ = kernelBoundary (k K) d (exponentUnit K (i * (m : ℤ))) := boundary_exponent K d m i
+    _ = kernelCyclicEquiv K d ((i * (m : ℤ) : ℤ) : ZMod d) :=
+      (kernelCyclic_intCast K d (i * (m : ℤ))).symm
+    _ = kernelCyclicEquiv K d (m • (i : ZMod d)) := congrArg (kernelCyclicEquiv K d) h
+    _ = _ := map_nsmul (kernelCyclicEquiv K d) (i : ZMod d) m
 
 end
 end ManuscriptAudit.CuspLaurentNativePowerKummer

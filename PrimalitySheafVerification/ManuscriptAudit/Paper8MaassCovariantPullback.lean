@@ -1,12 +1,14 @@
 import Lean.Util.CollectAxioms
 import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Complex.UpperHalfPlane.Measure
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import PrimalitySheafVerification.ManuscriptAudit.Paper8MaassCovariantGeometry
 
 /-! Exact transformation of the negative-half covariant gradient under every modular chart. -/
 
 namespace ManuscriptAudit.Paper8MaassCovariantPullback
 
-open UpperHalfPlane
+open UpperHalfPlane MeasureTheory
 open Paper8MaassCovariantGeometry Paper8MaassConnectionAlgebra Paper8NegativeEtaPhaseDifferential
 open Paper8ActualEtaSquaredModularity Paper8MaassWirtinger Paper8EtaHalfWeightPhase
 open scoped MatrixGroups
@@ -122,15 +124,64 @@ theorem maassCovariantEnergy_pullback {F : ℂ → ℂ} (g : SL(2, ℤ)) (z : �
   simp only [maassCovariantLinear_apply] at h
   rwa [mul_comm Complex.I] at h
 
+/-- The covariant part of the Hermitian Maass form in the standard real frame. -/
+def maassCovariantPairing (F G : ℂ → ℂ) (z : ℍ) : ℂ :=
+  (starRingEnd ℂ) (maassCovariantValue G z 1) * maassCovariantValue F z 1 +
+    (starRingEnd ℂ) (maassCovariantValue G z Complex.I) * maassCovariantValue F z Complex.I
+
+theorem maassCovariantPairing_pullback {F G : ℂ → ℂ} (g : SL(2, ℤ)) (z : ℍ)
+    (hF : DifferentiableAt ℝ F ((g • z : ℍ) : ℂ))
+    (hG : DifferentiableAt ℝ G ((g • z : ℍ) : ℂ)) :
+    maassCovariantPairing (oddMaassPullback g F) (oddMaassPullback g G) z =
+      maassCovariantPairing F G (g • z) := by
+  let p := (negativePhase g z)⁻¹
+  let r := moebiusFrameRotation g z
+  let A := maassCovariantLinear G (g • z)
+  let B := maassCovariantLinear F (g • z)
+  have hPhase : (starRingEnd ℂ) p * p = 1 := by
+    unfold p
+    rw [← Complex.normSq_eq_conj_mul_self, ← Complex.sq_norm, norm_inv, negativePhase_norm, inv_one, one_pow]
+  unfold maassCovariantPairing
+  rw [maassCovariantValue_pullback g z hF, maassCovariantValue_pullback g z hF,
+    maassCovariantValue_pullback g z hG, maassCovariantValue_pullback g z hG]
+  simp only [map_mul, mul_one, ← maassCovariantLinear_apply]
+  change (starRingEnd ℂ) p * (starRingEnd ℂ) (A r) * (p * B r) +
+      (starRingEnd ℂ) p * (starRingEnd ℂ) (A (r * Complex.I)) * (p * B (r * Complex.I)) = _
+  calc
+    _ = ((starRingEnd ℂ) p * p) *
+        ((starRingEnd ℂ) (A r) * B r + (starRingEnd ℂ) (A (Complex.I * r)) * B (Complex.I * r)) := by
+      rw [mul_comm r Complex.I]
+      ring
+    _ = _ := by
+      rw [hPhase, one_mul, realLinear_complex_unitRotation_pairing A B (norm_moebiusFrameRotation g z)] <;> rfl
+
+/-- Pulling both fields back preserves the integrated covariant form on the upper half-plane. -/
+theorem integral_maassCovariantPairing_pullback {F G : ℂ → ℂ} (g : SL(2, ℤ))
+    (hF : ∀ z : ℍ, DifferentiableAt ℝ F z) (hG : ∀ z : ℍ, DifferentiableAt ℝ G z) :
+    (∫ z : ℍ, maassCovariantPairing (oddMaassPullback g F) (oddMaassPullback g G) z) =
+      ∫ z : ℍ, maassCovariantPairing F G z := by
+  have hP : MeasurePreserving (fun z : ℍ => g • z) (volume : Measure ℍ) volume :=
+    measurePreserving_smul (g : GL (Fin 2) ℝ) volume
+  have hE : MeasurableEmbedding (fun z : ℍ => g • z) :=
+    measurableEmbedding_const_smul (g : GL (Fin 2) ℝ)
+  calc
+    _ = ∫ z : ℍ, maassCovariantPairing F G (g • z) :=
+      integral_congr_ae (Filter.Eventually.of_forall fun z =>
+        maassCovariantPairing_pullback g z (hF (g • z)) (hG (g • z)))
+    _ = _ := hP.integral_comp hE (maassCovariantPairing F G)
+
 end
 end ManuscriptAudit.Paper8MaassCovariantPullback
 
 open Lean Elab Command in
 run_cmd do
-  let name := ``ManuscriptAudit.Paper8MaassCovariantPullback.maassCovariantEnergy_pullback
-  let ax ← collectAxioms name
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
-  let bad := ax.filter fun x => !allowed.contains x
-  unless bad.isEmpty do
-    throwError m!"{name} depends on unexpected axioms {bad}"
-  logInfo m!"{name} uses {ax}"
+  for name in [
+      ``ManuscriptAudit.Paper8MaassCovariantPullback.maassCovariantEnergy_pullback,
+      ``ManuscriptAudit.Paper8MaassCovariantPullback.maassCovariantPairing_pullback,
+      ``ManuscriptAudit.Paper8MaassCovariantPullback.integral_maassCovariantPairing_pullback] do
+    let ax ← collectAxioms name
+    let bad := ax.filter fun x => !allowed.contains x
+    unless bad.isEmpty do
+      throwError m!"{name} depends on unexpected axioms {bad}"
+    logInfo m!"{name} uses {ax}"
