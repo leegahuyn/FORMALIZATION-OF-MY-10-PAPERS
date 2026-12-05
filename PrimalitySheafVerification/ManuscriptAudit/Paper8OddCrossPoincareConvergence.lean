@@ -130,8 +130,8 @@ theorem oddCrossSeed_eq_poincareSeed (s : ℂ) (z : ℍ) (i : CrossIndex) :
   let w : ℍ := scaledCrossMatrix i.2.1 • translatePoint i.2.2 z
   change (w.im : ℂ) ^ s * exponentialPhase ((oddInfinityFrequency : ℂ) * (w : ℂ)) =
     Paper8MaassPoincareSeed.poincareSeed s oddInfinityFrequency w.re w.im
-  rw [Paper8MaassPoincareSeed.poincareSeed_eq_exponential,
-    MaassLaplacian.complexPoint, Complex.re_add_im]
+  have hw : MaassLaplacian.complexPoint w.re w.im = (w : ℂ) := Complex.re_add_im w
+  rw [Paper8MaassPoincareSeed.poincareSeed_eq_exponential, hw]
 
 private theorem oddCrossSeed_norm_le (s : ℂ) (z : ℍ) (i : CrossIndex) :
     ‖oddCrossSeed s z i‖ ≤ (scaledCrossMatrix i.2.1 • translatePoint i.2.2 z : ℍ).im ^ s.re := by

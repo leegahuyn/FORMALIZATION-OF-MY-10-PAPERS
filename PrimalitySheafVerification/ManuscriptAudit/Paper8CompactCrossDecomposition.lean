@@ -49,7 +49,8 @@ theorem compactCrossDecomposition_inner_eigenspace (T : H →L[ℂ] H)
   classical
   let h := compactCrossHilbertSum T hT hSymm
   let e := h.linearIsometryEquiv
-  let a := lp.single 2 μ v
+  let a : lp (fun ν : Eigenvalues T.toLinearMap => eigenspace T.toLinearMap (ν : ℂ)) 2 :=
+    lp.single 2 μ v
   change ⟪v, e y μ⟫_ℂ = _
   calc
     _ = ⟪a, e y⟫_ℂ := (lp.inner_single_left μ v (e y)).symm
@@ -57,7 +58,7 @@ theorem compactCrossDecomposition_inner_eigenspace (T : H →L[ℂ] H)
       rw [← e.inner_map_map (e.symm a) y, e.apply_symm_apply]
     _ = _ := by
       change ⟪h.linearIsometryEquiv.symm (lp.single 2 μ v), y⟫_ℂ = _
-      exact congrArg (fun b : H => ⟪b, y⟫_ℂ) (h.linearIsometryEquiv_symm_apply_single v)
+      exact congrArg (fun b : H => ⟪b, y⟫_ℂ) (h.linearIsometryEquiv_symm_apply_single (i := μ) v)
 
 theorem compactCrossDecomposition_map_operator (T : H →L[ℂ] H)
     (hT : IsCompactOperator T) (hSymm : T.IsSymmetric)
@@ -69,7 +70,8 @@ theorem compactCrossDecomposition_map_operator (T : H →L[ℂ] H)
   have hConj : star (μ : ℂ) = (μ : ℂ) :=
     (show T.toLinearMap.IsSymmetric from hSymm).conj_eigenvalue_eq_self μ.2
   simp only [inner_smul_right, compactCrossDecomposition_inner_eigenspace]
-  rw [← hSymm (v : H) y, hv, inner_smul_left]
+  have hSwap : ⟪(v : H), T y⟫_ℂ = ⟪T (v : H), y⟫_ℂ := (hSymm (v : H) y).symm
+  rw [hSwap, hv, inner_smul_left]
   exact congrArg (fun c : ℂ => c * ⟪(v : H), y⟫_ℂ) hConj
 
 def compactCrossCoefficient (T : H →L[ℂ] H) (hT : IsCompactOperator T) (hSymm : T.IsSymmetric)

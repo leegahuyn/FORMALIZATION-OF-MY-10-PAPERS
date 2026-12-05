@@ -84,14 +84,15 @@ private def punctureArrow : (puncturedVar K).val ⟶ (cuspVar K).val :=
 
 private theorem ranges_complement :
     Set.range (puncturedToCusp K) = (Set.range (cuspOrigin K))ᶜ := by
-  have hRange :
-      Set.range (puncturedToCusp K) = (↑(PrimeSpectrum.basicOpen (cuspSquare K)) : Set (cusp K)) := by
+  let U : (cusp K).Opens := PrimeSpectrum.basicOpen (cuspSquare K)
+  have hRange : Set.range (puncturedToCusp K) = (U : Set (cusp K)) := by
     change Set.range (PrimeSpectrum.comap
       (algebraMap (CuspSubalgebra K) (Localization.Away (cuspSquare K)))) =
         ↑(PrimeSpectrum.basicOpen (cuspSquare K))
     exact PrimeSpectrum.localization_away_comap_range (Localization.Away (cuspSquare K)) (cuspSquare K)
-  rw [hRange, ← AffineCuspSmoothLocus.smoothLocus_eq_basicOpen,
-    AffineCuspSmoothPuncture.smoothLocus_eq_puncture]
+  have hSmooth : (cuspToBase K).smoothLocus = U :=
+    AffineCuspSmoothLocus.smoothLocus_eq_basicOpen K
+  rw [hRange, ← hSmooth, AffineCuspSmoothPuncture.smoothLocus_eq_puncture]
   rfl
 
 /-- The literal geometric defect class equals the class of the rational point. -/

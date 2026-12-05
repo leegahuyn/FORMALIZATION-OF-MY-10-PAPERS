@@ -33,14 +33,16 @@ private abbrev G := AddCommGrpCat.{0}
 private instance : Fact (1 < (2 : ℕ)) := ⟨by decide⟩
 
 /-- The finite cyclic skyscraper used on each progression. -/
-def pointWitness (X : TopCat.{0}) (x : X) : AbelianSheaf X :=
-  skyscraperSheaf x (AddCommGrpCat.of (ZMod 2))
+def pointWitness (X : TopCat.{0}) (x : X) : AbelianSheaf X := by
+  classical
+  exact skyscraperSheaf x (AddCommGrpCat.of (ZMod 2))
 
 /-- The point stratum carries the finite coefficient group. -/
 theorem pointWitness_pointStalk (X : TopCat.{0}) (x : X) :
     Nonempty (TopCat.Presheaf.stalk (C := G) (X := X) (pointWitness X x).obj x ≅
-      AddCommGrpCat.of (ZMod 2)) :=
-  ⟨skyscraperPresheafStalkOfSpecializes x (AddCommGrpCat.of (ZMod 2)) specializes_rfl⟩
+      AddCommGrpCat.of (ZMod 2)) := by
+  classical
+  exact ⟨skyscraperPresheafStalkOfSpecializes x (AddCommGrpCat.of (ZMod 2)) specializes_rfl⟩
 
 /-- On the open complement every section group is the zero group. -/
 theorem pointWitness_complementSections (X : TopCat.{0}) (x : X) (V : Opens X)

@@ -2,6 +2,8 @@ import Lean.Util.CollectAxioms
 import PrimalitySheafVerification.ManuscriptAudit.CuspProperNormalizationProetaleEpi
 import PrimalitySheafVerification.ManuscriptAudit.ProetaleExactDirectImagePullback
 import PrimalitySheafVerification.ManuscriptAudit.ProetaleDiscreteSchemePullback
+import PrimalitySheafVerification.ManuscriptAudit.NativeAdicScalarAction
+import PrimalitySheafVerification.ManuscriptAudit.ProetaleContinuousPullbackNaturality
 
 /-! The native pullback to the actual proper cusp normalization is
 bijective in every degree in positive characteristic. -/
@@ -17,6 +19,7 @@ open ProetaleSchemeCohomologyPullback (continuous constant)
 open ProetaleCohomologyIso (cohomologyIso)
 open ProetaleDiscreteSchemePullback (cohomology_pullback)
 open ProetaleDiscreteConstant (constantIso)
+open NativeAdicScalarAction (adicModule multiply multiply_continuous scalarMap)
 
 noncomputable section
 
@@ -49,6 +52,30 @@ def adicEquiv (l : ℕ) [Fact l.Prime] (n : ℕ) :
     (projectiveCusp K).EllAdicCohomology l n ≃+ (normalizedCusp K).EllAdicCohomology l n :=
   AddEquiv.ofBijective (continuous (f K) ℤ_[l] n) (continuous_bijective K p ℤ_[l] n)
 
+section Scalars
+
+variable (l : ℕ) [Fact l.Prime] (n : ℕ)
+
+omit p hp hchar in
+local instance : Module ℤ_[l] ((projectiveCusp K).EllAdicCohomology l n) :=
+  adicModule (projectiveCusp K) l n
+omit p hp hchar in
+local instance : Module ℤ_[l] ((normalizedCusp K).EllAdicCohomology l n) :=
+  adicModule (normalizedCusp K) l n
+
+/-- The actual normalization pullback is linear for the scalar action
+induced by multiplication on the continuous adic coefficient sheaf. -/
+def adicLinearEquiv :
+    (projectiveCusp K).EllAdicCohomology l n ≃ₗ[ℤ_[l]] (normalizedCusp K).EllAdicCohomology l n where
+  __ := adicEquiv K p l n
+  map_smul' a x := by
+    change continuous (f K) ℤ_[l] n (Sheaf.H.map (scalarMap (projectiveCusp K) l a) n x) =
+      Sheaf.H.map (scalarMap (normalizedCusp K) l a) n (continuous (f K) ℤ_[l] n x)
+    exact ProetaleContinuousPullbackNaturality.continuous_natural (f K)
+      (multiply l a) (multiply_continuous l a) n x
+
+end Scalars
+
 set_option maxHeartbeats 6800000 in
 /-- The same actual normalization pullback is bijective for ordinary discrete constant coefficients. -/
 theorem constant_bijective (M : Type) [AddCommGroup M] [TopologicalSpace M]
@@ -76,6 +103,7 @@ run_cmd do
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   for n in [``ManuscriptAudit.CuspProperNormalizationNativeCohomology.continuous_bijective,
       ``ManuscriptAudit.CuspProperNormalizationNativeCohomology.adicEquiv,
+      ``ManuscriptAudit.CuspProperNormalizationNativeCohomology.adicLinearEquiv,
       ``ManuscriptAudit.CuspProperNormalizationNativeCohomology.constant_bijective] do
     let ax ← collectAxioms n
     unless ax.all (fun a ↦ allowed.contains a) do

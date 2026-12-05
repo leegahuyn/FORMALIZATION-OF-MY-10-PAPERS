@@ -45,7 +45,7 @@ theorem afterExceptionsSeries_eq_sub {s : ℝ} (hs : 1 < s) :
     afterExceptionsSeries a E s = primeDirichletSeries a s -
       finiteWeight (E.filter (fun n : ℕ ↦ n.Prime ∧ (n : ZMod q) = a)) s := by
   calc
-    _ = ∑' n, term a s n - inside a E s n := by
+    _ = ∑' n : ℕ, (term a s n - inside a E s n) := by
       unfold afterExceptionsSeries
       apply tsum_congr
       intro n

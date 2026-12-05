@@ -33,7 +33,7 @@ theorem coprodLine_smooth (R : Type) [CommRing R] :
   letI : ∀ i, IsAffine (𝒰.X i) := by
     rintro (i | i) <;> exact inferInstanceAs (IsAffine A)
   refine HasRingHomProperty.of_source_openCover
-    (@Smooth.{0}) (coprod.desc (lineMap R) (lineMap R)) 𝒰 ?_
+    (P := @Smooth.{0}) (f := coprod.desc (lineMap R) (lineMap R)) 𝒰 ?_
   intro i
   have hi : Smooth (𝒰.f i ≫ coprod.desc (lineMap R) (lineMap R)) := by
     rcases i with i | i
@@ -127,6 +127,40 @@ theorem smooth_dualGraph_not_tree : Smooth (structureMap K) ∧ ¬ (dualGraph K)
   rw [dualGraph_empty]
   exact fun h ↦ SimpleGraph.not_connected_bot h.connected
 
+/-- The dual graph whose vertices are the actual irreducible components. -/
+def actualDualGraph : SimpleGraph (irreducibleComponents (twoLines K)) where
+  Adj a b := a ≠ b ∧ ((a.val ∩ b.val).Nonempty)
+  symm.symm a b h := ⟨h.1.symm, Set.inter_comm _ _ ▸ h.2⟩
+  loopless.irrefl a h := h.1 rfl
+
+theorem actualDualGraph_empty : actualDualGraph K = ⊥ := by
+  ext a b
+  have ha := a.property
+  have hb := b.property
+  rw [irreducibleComponents_eq_range] at ha hb
+  obtain ⟨i, hi⟩ := ha
+  obtain ⟨j, hj⟩ := hb
+  constructor
+  · rintro ⟨hne, hMeet⟩
+    have hij : i ≠ j := by
+      intro h
+      subst j
+      exact hne (Subtype.ext (hi.symm.trans hj))
+    have hAdj : (dualGraph K).Adj i j := ⟨hij, by simpa only [hi, hj] using hMeet⟩
+    have hEmpty : (⊥ : SimpleGraph Bool).Adj i j := dualGraph_empty K ▸ hAdj
+    exact False.elim hEmpty
+  · intro h
+    exact False.elim h
+
+theorem actualSmoothDualGraph_not_tree :
+    Smooth (structureMap K) ∧ ¬ (actualDualGraph K).IsTree := by
+  letI : Nontrivial (irreducibleComponents (twoLines K)) :=
+    ⟨⟨⟨piece K false, piece_component K false⟩, ⟨piece K true, piece_component K true⟩,
+      fun h ↦ pieces_distinct K (congrArg Subtype.val h)⟩⟩
+  refine ⟨structureMap_smooth K, ?_⟩
+  rw [actualDualGraph_empty]
+  exact fun h ↦ SimpleGraph.not_connected_bot h.connected
+
 end
 end ManuscriptAudit.Paper2SmoothDisconnectedGraph
 
@@ -136,7 +170,9 @@ run_cmd do
       ``ManuscriptAudit.Paper2SmoothDisconnectedGraph.irreducibleComponents_eq_range,
       ``ManuscriptAudit.Paper2SmoothDisconnectedGraph.pieces_distinct,
       ``ManuscriptAudit.Paper2SmoothDisconnectedGraph.dualGraph_empty,
-      ``ManuscriptAudit.Paper2SmoothDisconnectedGraph.smooth_dualGraph_not_tree] do
+      ``ManuscriptAudit.Paper2SmoothDisconnectedGraph.smooth_dualGraph_not_tree,
+      ``ManuscriptAudit.Paper2SmoothDisconnectedGraph.actualDualGraph_empty,
+      ``ManuscriptAudit.Paper2SmoothDisconnectedGraph.actualSmoothDualGraph_not_tree] do
     let ax ← collectAxioms name
     let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
     unless ax.all (fun a ↦ allowed.contains a) do

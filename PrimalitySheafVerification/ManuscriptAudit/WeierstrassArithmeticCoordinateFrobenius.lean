@@ -55,6 +55,7 @@ def coordinateFrobenius : (V K W).CoordinateRing ≃+* (V K W).CoordinateRing :=
 
 /-- The spectrum map of the literal coordinate-ring automorphism is
 the actual affine chart restriction of the projective Frobenius. -/
+set_option maxHeartbeats 1600000 in
 theorem spec_coordinateFrobenius :
     Spec.map (CommRingCat.ofHom (coordinateFrobenius k K W).toRingHom) =
       (affineFrobenius k K W).hom := by

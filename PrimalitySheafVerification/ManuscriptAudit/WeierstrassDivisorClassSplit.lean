@@ -40,12 +40,12 @@ def affineProjection : Q W →* Affine W :=
 private theorem affineProjection_mk (d : D W) :
     affineProjection W (project W d) = projectAffine W d.1 := by
   unfold affineProjection
-  rw [QuotientGroup.lift_mk'] <;> rfl
+  exact QuotientGroup.lift_mk' _ _ d
 
 private theorem classDegree_mk (d : D W) :
     classDegree W (project W d) = divisorDegree W d := by
   unfold classDegree
-  rw [QuotientGroup.lift_mk']
+  exact QuotientGroup.lift_mk' _ _ d
 
 private def comparison : Q W →* Affine W × Multiplicative ℤ :=
   (affineProjection W).prod (classDegree W)

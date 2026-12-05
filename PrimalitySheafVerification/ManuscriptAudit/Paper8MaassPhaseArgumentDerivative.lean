@@ -39,7 +39,7 @@ theorem hasDerivAt_complex_norm_affine {d : ℂ} (e : ℂ) (hd : d ≠ 0) :
       ring
     rw [hF]
     simpa only [Nat.cast_ofNat, Nat.reduceSub, pow_one, zero_mul, add_zero, mul_assoc, ← mul_add] using
-      HasDerivAt.fun_add (HasDerivAt.pow hR 2) (HasDerivAt.pow hI 2)
+      HasDerivAt.fun_add (HasDerivAt.fun_pow hR 2) (HasDerivAt.fun_pow hI 2)
   have hN : HasDerivAt (fun t : ℝ => Real.sqrt (‖D t‖ ^ 2))
       ((2 * (d.re * e.re + d.im * e.im)) / (2 * Real.sqrt (‖D 0‖ ^ 2))) 0 :=
     hSq.sqrt (by rw [hD₀]; exact (sq_pos_of_pos hDn).ne')

@@ -2,6 +2,7 @@ import Lean.Util.CollectAxioms
 import PrimalitySheafVerification.ManuscriptAudit.Paper8OddCrossPoincareConvergence
 import PrimalitySheafVerification.ManuscriptAudit.Paper8OddCuspFloquetPhase
 import PrimalitySheafVerification.ManuscriptAudit.Paper8CrossCuspScalingWidths
+import PrimalitySheafVerification.ManuscriptAudit.Paper8MaassCovariantPullback
 
 /-! The exact right-cusp translation phase needed to unfold the first cross-cusp Fourier mode. -/
 
@@ -12,6 +13,7 @@ open Paper8OddCrossPoincareConvergence Paper8OddCrossPoincareHeight
 open Paper8OddCrossPoincareKernel Paper8OddCrossScaledRows Paper8OddCrossCuspActualMultiplier
 open Paper8OddCrossCuspRows Paper8CrossCuspScalingWidths Paper8OddCuspFloquetPhase
 open Paper8EtaHalfWeightPhase Paper8EtaPhaseCocycle Paper8EtaPositiveLowerLeftMultiplier
+open Paper8MaassCovariantGeometry Paper8MaassCovariantPullback
 open scoped MatrixGroups
 
 noncomputable section
@@ -75,6 +77,169 @@ theorem scaledCross_translate_eq_orbit {D : ℕ} (A : CrossRow D) (n : ℤ) (z :
       (ModularGroup.S • (realDiagonalWidthFour • z : ℍ))
   rw [mul_smul, ← mul_smul (rightCuspStabilizer n : SL(2, ℤ)),
     rightCuspStabilizer_mul_S, mul_smul]
+
+def crossRowElement (i : CrossIndex) : CongruenceSubgroup.Gamma0 4 :=
+  crossGroupElement i.2.1 * rightCuspStabilizer i.2.2
+
+private def crossRowConstant (i : CrossIndex) : ℂ :=
+  (starRingEnd ℂ) (levelCharacter (crossRowElement i) : ℂ) *
+    ((starRingEnd ℂ) (principalEtaMultiplier ModularGroup.S))⁻¹
+
+private theorem conjugate_negativePhase_eq_inv (g : SL(2, ℤ)) (z : ℍ) :
+    (starRingEnd ℂ) (negativePhase g z) = (negativePhase g z)⁻¹ := by
+  have h₀ : negativePhase g z ≠ 0 := by
+    intro h
+    have hn := negativePhase_norm g z
+    simp [h] at hn
+  rw [← one_div]
+  apply (eq_div_iff h₀).2
+  rw [← Complex.normSq_eq_conj_mul_self, ← Complex.sq_norm, negativePhase_norm]
+  norm_num
+
+private theorem actualCrossPhase_eq_chart_pullbacks (z : ℍ) (i : CrossIndex) :
+    actualCrossPhase z i =
+      crossRowConstant i * (negativePhase ModularGroup.S (realDiagonalWidthFour • z))⁻¹ *
+        (negativePhase (crossRowElement i : SL(2, ℤ))
+          (ModularGroup.S • (realDiagonalWidthFour • z : ℍ)))⁻¹ := by
+  let q : ℍ := realDiagonalWidthFour • z
+  let g := crossRowElement i
+  have hS : 0 < ModularGroup.S 1 0 := by norm_num [ModularGroup.coe_S]
+  have hNu : principalEtaMultiplier ModularGroup.S ≠ 0 := by
+    intro h
+    have hPow := principalEtaMultiplier_pow_twentyFour ModularGroup.S
+    rw [h, zero_pow (by decide : (24 : ℕ) ≠ 0)] at hPow
+    exact zero_ne_one hPow
+  have hNuConj := (map_ne_zero (starRingEnd ℂ)).2 hNu
+  have hPrincipal := congrArg (starRingEnd ℂ) (negativePhase_principal ModularGroup.S hS q)
+  simp only [map_mul] at hPrincipal
+  have hRoot : (starRingEnd ℂ) (negativeSquareRootPhase ModularGroup.S q) =
+      ((starRingEnd ℂ) (principalEtaMultiplier ModularGroup.S))⁻¹ *
+        (negativePhase ModularGroup.S q)⁻¹ := by
+    rw [← conjugate_negativePhase_eq_inv, hPrincipal, ← mul_assoc, inv_mul_cancel₀ hNuConj, one_mul]
+  change (starRingEnd ℂ) (oddEtaPhase g (ModularGroup.S • q)) *
+      (starRingEnd ℂ) (negativeSquareRootPhase ModularGroup.S q) =
+    crossRowConstant i * (negativePhase ModularGroup.S q)⁻¹ *
+      (negativePhase (g : SL(2, ℤ)) (ModularGroup.S • q))⁻¹
+  rw [oddEtaPhase, map_mul, conjugate_negativePhase_eq_inv, hRoot]
+  change _ = ((starRingEnd ℂ) (levelCharacter g : ℂ) *
+      ((starRingEnd ℂ) (principalEtaMultiplier ModularGroup.S))⁻¹) * _ * _
+  ring
+
+/-- The same seed on the ambient complex plane, restricted to the upper half-plane when used. -/
+def oddCrossAmbientSeed (s w : ℂ) : ℂ :=
+  (w.im : ℂ) ^ s * exponentialPhase ((oddInfinityFrequency : ℂ) * w)
+
+private theorem oddCrossAmbientSeed_differentiableAt (s : ℂ) (z : ℍ) :
+    DifferentiableAt ℝ (oddCrossAmbientSeed s) (z : ℂ) := by
+  have hPower : DifferentiableAt ℝ (fun t : ℝ => (t : ℂ) ^ s) z.im := by
+    by_cases hs : s = 0
+    · simp only [hs, Complex.cpow_zero]
+      fun_prop
+    · exact (hasDerivAt_ofReal_cpow_const z.im_ne_zero hs).differentiableAt
+  have hIm : DifferentiableAt ℝ Complex.im (z : ℂ) := Complex.imCLM.differentiableAt
+  have hPhase : Differentiable ℂ (fun w : ℂ => exponentialPhase ((oddInfinityFrequency : ℂ) * w)) := by
+    unfold exponentialPhase
+    fun_prop
+  exact (hPower.comp (z : ℂ) hIm).mul (hPhase.differentiableAt.restrictScalars ℝ)
+
+/-- Each arithmetic row is the two genuine weight-negative-half pullbacks, with the cusp width dilation. -/
+def oddCrossAmbientTerm (s : ℂ) (i : CrossIndex) (w : ℂ) : ℂ :=
+  crossRowConstant i *
+    oddMaassPullback ModularGroup.S
+      (oddMaassPullback (crossRowElement i : SL(2, ℤ)) (oddCrossAmbientSeed s)) (4 * w)
+
+theorem oddCrossAmbientTerm_coe (s : ℂ) (z : ℍ) (i : CrossIndex) :
+    oddCrossAmbientTerm s i z = actualCrossPhase z i * oddCrossSeed s z i := by
+  unfold oddCrossAmbientTerm
+  rw [← realDiagonalWidthFour_smul_coe, oddMaassPullback_coe, oddMaassPullback_coe,
+    actualCrossPhase_eq_chart_pullbacks]
+  have hSeed : oddCrossAmbientSeed s
+      ((crossRowElement i : SL(2, ℤ)) • (ModularGroup.S • (realDiagonalWidthFour • z : ℍ)) : ℍ) =
+      oddCrossSeed s z i := by
+    have hw : scaledCrossMatrix i.2.1 • translatePoint i.2.2 z =
+        (crossRowElement i : SL(2, ℤ)) • (ModularGroup.S • (realDiagonalWidthFour • z : ℍ)) :=
+      scaledCross_translate_eq_orbit i.2.1 i.2.2 z
+    change oddCrossAmbientSeed s
+        ((crossRowElement i : SL(2, ℤ)) • (ModularGroup.S • (realDiagonalWidthFour • z : ℍ)) : ℍ) =
+      oddCrossAmbientSeed s (scaledCrossMatrix i.2.1 • translatePoint i.2.2 z : ℍ)
+    rw [hw]
+  rw [hSeed]
+  ring
+
+private theorem maassCovariantValue_width_four {F : ℂ → ℂ} (z : ℍ)
+    (hF : DifferentiableAt ℝ F ((realDiagonalWidthFour • z : ℍ) : ℂ)) (v : ℂ) :
+    maassCovariantValue (fun w : ℂ => F (4 * w)) z v =
+      maassCovariantValue F (realDiagonalWidthFour • z) v := by
+  let q : ℍ := realDiagonalWidthFour • z
+  let L : ℂ →L[ℝ] ℂ := (4 : ℝ) • ContinuousLinearMap.id ℝ ℂ
+  have hLinFun : (fun w : ℂ => (4 : ℂ) * w) = (L : ℂ → ℂ) := by
+    funext w
+    simp only [L, ContinuousLinearMap.smul_apply, ContinuousLinearMap.id_apply,
+      Complex.real_smul, Complex.ofReal_ofNat]
+  have hL : HasFDerivAt (fun w : ℂ => (4 : ℂ) * w) L (z : ℂ) := by
+    rw [hLinFun]
+    exact L.hasFDerivAt
+  have hF' : HasFDerivAt F (fderiv ℝ F (q : ℂ)) ((4 : ℂ) * (z : ℂ)) := by
+    rw [← realDiagonalWidthFour_smul_coe]
+    exact hF.hasFDerivAt
+  have hC := hF'.comp (z : ℂ) hL
+  have hIm : q.im = 4 * z.im := by
+    change (((realDiagonalWidthFour • z : ℍ) : ℂ)).im = _
+    rw [realDiagonalWidthFour_smul_coe]
+    norm_num [Complex.mul_im]
+  unfold maassCovariantValue
+  change (z.im : ℂ) * fderiv ℝ (fun w : ℂ => F (4 * w)) (z : ℂ) v +
+      (Complex.I / 4) * (v.re : ℂ) * F (4 * (z : ℂ)) =
+    (q.im : ℂ) * fderiv ℝ F (q : ℂ) v + (Complex.I / 4) * (v.re : ℂ) * F q
+  rw [show fderiv ℝ (fun w : ℂ => F (4 * w)) (z : ℂ) = (fderiv ℝ F (q : ℂ)).comp L from hC.fderiv,
+    ContinuousLinearMap.comp_apply, ← realDiagonalWidthFour_smul_coe, hIm]
+  simp only [L, ContinuousLinearMap.smul_apply, ContinuousLinearMap.id_apply, map_smul, Complex.real_smul]
+  push_cast
+  ring
+
+set_option maxHeartbeats 1500000 in
+/-- Exact covariant derivative of an actual Poincaré summand in its two modular charts. -/
+theorem oddCrossAmbientTerm_covariantValue (s : ℂ) (z : ℍ) (i : CrossIndex) (v : ℂ) :
+    let q : ℍ := realDiagonalWidthFour • z
+    let g : SL(2, ℤ) := crossRowElement i
+    maassCovariantValue (oddCrossAmbientTerm s i) z v =
+      actualCrossPhase z i * maassCovariantValue (oddCrossAmbientSeed s)
+        (scaledCrossMatrix i.2.1 • translatePoint i.2.2 z)
+        (moebiusFrameRotation g (ModularGroup.S • q) *
+          (moebiusFrameRotation ModularGroup.S q * v)) := by
+  dsimp only
+  let q : ℍ := realDiagonalWidthFour • z
+  let g : SL(2, ℤ) := crossRowElement i
+  let B := oddCrossAmbientSeed s
+  let F := oddMaassPullback g B
+  let G := oddMaassPullback ModularGroup.S F
+  have hB : DifferentiableAt ℝ B ((g • (ModularGroup.S • q : ℍ) : ℍ) : ℂ) :=
+    oddCrossAmbientSeed_differentiableAt s _
+  have hF := oddMaassPullback_differentiableAt g (ModularGroup.S • q) hB
+  have hG := oddMaassPullback_differentiableAt ModularGroup.S q hF
+  have hScaled : DifferentiableAt ℝ (fun w : ℂ => G (4 * w)) (z : ℂ) := by
+    have hLinear : DifferentiableAt ℝ (fun w : ℂ => (4 : ℂ) * w) (z : ℂ) := by fun_prop
+    have h := hG
+    change DifferentiableAt ℝ G (((realDiagonalWidthFour • z : ℍ)) : ℂ) at h
+    rw [realDiagonalWidthFour_smul_coe] at h
+    exact h.comp (z : ℂ) hLinear
+  have hProduct : maassCovariantValue (oddCrossAmbientTerm s i) z v =
+      crossRowConstant i * maassCovariantValue (fun w : ℂ => G (4 * w)) z v := by
+    unfold maassCovariantValue
+    change (z.im : ℂ) * fderiv ℝ (fun w : ℂ => crossRowConstant i * G (4 * w)) (z : ℂ) v +
+        (Complex.I / 4) * (v.re : ℂ) * (crossRowConstant i * G (4 * (z : ℂ))) = _
+    rw [fderiv_const_mul hScaled]
+    simp only [ContinuousLinearMap.smul_apply, smul_eq_mul]
+    ring
+  rw [hProduct, maassCovariantValue_width_four z hG v]
+  change crossRowConstant i * maassCovariantValue G q v = _
+  rw [show G = oddMaassPullback ModularGroup.S F from rfl,
+    maassCovariantValue_pullback ModularGroup.S q hF v, show F = oddMaassPullback g B from rfl,
+    maassCovariantValue_pullback g (ModularGroup.S • q) hB]
+  have hOrbit : scaledCrossMatrix i.2.1 • translatePoint i.2.2 z = g • (ModularGroup.S • q) :=
+    scaledCross_translate_eq_orbit i.2.1 i.2.2 z
+  rw [hOrbit, actualCrossPhase_eq_chart_pullbacks]
+  ring
 
 private theorem rightCuspStabilizer_phase (n : ℤ) (q : ℍ) :
     oddEtaPhase (rightCuspStabilizer n) (ModularGroup.S • q) *
@@ -171,10 +336,13 @@ end ManuscriptAudit.Paper8OddCrossPoincareTranslate
 
 open Lean Elab Command in
 run_cmd do
-  let name := ``ManuscriptAudit.Paper8OddCrossPoincareTranslate.oddCrossFourierTerm_translate
-  let ax ← collectAxioms name
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
-  let bad := ax.filter fun x => !allowed.contains x
-  unless bad.isEmpty do
-    throwError m!"{name} depends on unexpected axioms {bad}"
-  logInfo m!"{name} uses {ax}"
+  for name in [
+      ``ManuscriptAudit.Paper8OddCrossPoincareTranslate.oddCrossFourierTerm_translate,
+      ``ManuscriptAudit.Paper8OddCrossPoincareTranslate.oddCrossAmbientTerm_coe,
+      ``ManuscriptAudit.Paper8OddCrossPoincareTranslate.oddCrossAmbientTerm_covariantValue] do
+    let ax ← collectAxioms name
+    let bad := ax.filter fun x => !allowed.contains x
+    unless bad.isEmpty do
+      throwError m!"{name} depends on unexpected axioms {bad}"
+    logInfo m!"{name} uses {ax}"

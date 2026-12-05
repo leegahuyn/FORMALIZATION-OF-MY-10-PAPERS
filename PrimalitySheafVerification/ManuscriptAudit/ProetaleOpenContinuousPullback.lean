@@ -75,7 +75,7 @@ private theorem diagonal_restrict :
   change (show C(↥W.unop.left, M) from a.down)
       ((((reindexIso H).hom.app W.unop).left ≫ pullback.fst (W.unop.hom ≫ j) f) t) =
     (show C(↥W.unop.left, M) from a.down) (pullback.fst W.unop.hom g t)
-  rw [reindexIso_hom_fst H W.unop]
+  rw [reindexIso_hom_fst H W.unop] <;> rfl
 
 /-- The actual map into the direct image of extension by zero, defined by adjunction. -/
 def compactToDirectImage :

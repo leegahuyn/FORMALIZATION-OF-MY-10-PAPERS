@@ -107,7 +107,8 @@ theorem variationalCrossScalar_simple_pole {F : ℂ → ℂ} (pairing : ℂ) {μ
   have hB : AnalyticAt ℂ (fun z : ℂ => -(z * pairing)) μ := by fun_prop
   have hNeg : meromorphicOrderAt F μ < 0 := by
     rw [hPole]
-    norm_num
+    change ((-1 : ℤ) : WithTop ℤ) < ((0 : ℤ) : WithTop ℤ)
+    exact WithTop.coe_lt_coe.mpr (by decide)
   obtain ⟨hM, hO⟩ := spectral_pole_preserved_by_analytic_factor_and_remainder
     hF hNeg hA (pow_ne_zero 2 hμ) hB
   exact ⟨hM, hO.trans hPole⟩
@@ -138,8 +139,9 @@ theorem variationalCrossScalar_energy_simple_pole {F : ℂ → ℂ} (pairing : �
     have hInv : HasDerivAt (fun z : ℂ => z⁻¹) (-((energy + 17 / 16) ^ 2)⁻¹)
         (energy + 17 / 16) := hasDerivAt_inv hDen
     have hDeriv := (hInv.comp energy hShift).deriv
-    rw [show deriv variationalMaassParameter energy = -((energy + 17 / 16) ^ 2)⁻¹ by
-      simpa only [variationalMaassParameter, Function.comp_apply, mul_one] using hDeriv]
+    simp only [mul_one] at hDeriv
+    change deriv (fun t : ℂ => (t + 17 / 16)⁻¹) energy = -((energy + 17 / 16) ^ 2)⁻¹ at hDeriv
+    rw [show deriv variationalMaassParameter energy = -((energy + 17 / 16) ^ 2)⁻¹ from hDeriv]
     exact neg_ne_zero.mpr (inv_ne_zero (pow_ne_zero 2 hDen))
   change MeromorphicAt (variationalCrossScalar F pairing ∘ variationalMaassParameter) energy ∧
     meromorphicOrderAt (variationalCrossScalar F pairing ∘ variationalMaassParameter) energy = _

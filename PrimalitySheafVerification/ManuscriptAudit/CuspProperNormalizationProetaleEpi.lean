@@ -38,7 +38,8 @@ private theorem restrict_epi {X Y U V : Scheme.{0}} {f : Y ⟶ X} {j : U ⟶ X}
   apply (epi_comp_iff_of_isIso _ (e.hom.app G)).mp
   change Epi (((directImage f A ⋙ restriction j A).map α) ≫ e.hom.app G)
   rw [e.hom.naturality]
-  infer_instance
+  letI : IsIso (e.hom.app F) := (e.app F).isIso_hom
+  exact inferInstanceAs (Epi (e.hom.app F ≫ (directImage q A).map ((restriction p A).map α)))
 
 variable (K : Type) [Field K] (p : ℕ) [hp : Fact p.Prime] [hchar : CharP K p]
 

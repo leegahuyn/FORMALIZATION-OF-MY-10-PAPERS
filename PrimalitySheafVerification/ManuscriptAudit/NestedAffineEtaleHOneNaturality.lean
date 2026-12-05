@@ -85,6 +85,7 @@ private def sequenceComparison :
     rw [← Category.assoc, PreservesCokernel.π_iso_hom]
     simp [induced, inducedCokernelIso, cokernel.mapIso]
 
+set_option maxHeartbeats 6500000 in
 /-- The affine derived map sends an actual connecting representative to
 the connecting representative of the actual restricted section. -/
 theorem affineNestedHOne_connecting

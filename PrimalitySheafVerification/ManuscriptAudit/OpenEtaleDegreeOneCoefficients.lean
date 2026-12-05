@@ -66,7 +66,9 @@ private theorem cokernelIso_map :
     _ = (R j).map b ≫ cokernel.π ((R j).map n) := by
       rw [hp, Functor.map_comp, Category.assoc, PreservesCokernel.π_iso_hom]
     _ = c ≫ u.hom ≫ q' j m n a b h := by
-      rw [← hp', c, Category.assoc, Iso.inv_hom_id_assoc]
+      rw [← hp']
+      change _ = (cokernel.π ((R j).map m) ≫ u.inv) ≫ u.hom ≫ q' j m n a b h
+      rw [Category.assoc, Iso.inv_hom_id_assoc]
 
 private theorem cokernelSections_map (x : (cokernel m).obj.obj (op (T X))) :
     (q' j m n a b h).hom.app (op (T Y))

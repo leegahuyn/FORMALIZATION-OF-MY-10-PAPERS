@@ -133,12 +133,15 @@ theorem constantKernelIso_step (n : ℕ) :
   have hUpper : (constantKernelIso k l (n + 1)).hom ≫ (S X (l ^ n * l)).f =
       (E X).counitIso.inv.app ((constantSheaf (J X) C).obj (M K l (n + 1))) ≫
         (E X).functor.map (rootLabel k l (n + 1)) := by
-    simpa only [pow_succ] using constantKernel_toUnits k l (n + 1)
+    change (constantKernelIso k l (n + 1)).hom ≫ (S X (l ^ (n + 1))).f = _
+    exact constantKernel_toUnits k l (n + 1)
   rw [hUpper]
   let h := constantStep (X := X) (K := K) l n
-  have hc := (E X).counitIso.inv.naturality h
-  change h ≫ (E X).counitIso.inv.app _ = (E X).counitIso.inv.app _ ≫
-    (E X).functor.map ((E X).inverse.map h) at hc
+  have hc :
+      h ≫ (E X).counitIso.inv.app ((constantSheaf (J X) C).obj (M K l n)) =
+        (E X).counitIso.inv.app ((constantSheaf (J X) C).obj (M K l (n + 1))) ≫
+          (E X).functor.map ((E X).inverse.map h) :=
+    (E X).counitIso.inv.naturality h
   rw [← Category.assoc h, hc, Category.assoc, Category.assoc, ← Functor.map_comp, ← Functor.map_comp]
   congr 1
   congr 1

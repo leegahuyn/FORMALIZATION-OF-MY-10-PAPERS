@@ -127,8 +127,7 @@ theorem lintegral_euclideanCore_le_hyperbolic {D : ℍ → ℝ≥0∞} (hD : Mea
     intro z _
     change D z = D (ofComplex (z : ℂ))
     have hZ : ofComplex (z : ℂ) = z := by
-      apply UpperHalfPlane.ext
-      exact ofComplex_apply_of_im_pos z.im_pos
+      rw [ofComplex_apply_of_im_pos z.im_pos] <;> rfl
     exact congrArg D hZ.symm
   have hPull := Complex.volume_preserving_equiv_real_prod.symm.setLIntegral_comp_preimage_emb
     e.measurableEmbedding (fun w => D (ofComplex w)) (((↑) : ℍ → ℂ) '' R)

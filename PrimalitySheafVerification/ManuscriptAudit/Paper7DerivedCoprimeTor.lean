@@ -37,7 +37,7 @@ private def residueLinear (m : ℕ) : (ℤ ⧸ ideal m) ≃ₗ[ℤ] ZMod m where
   map_smul' a x := by
     let e := (Int.quotientSpanNatEquivZMod m).toAddEquiv
     change e (a • x) = a • e x
-    exact map_zsmul e x a
+    exact map_zsmul e a x
 
 /-- In the coprime regime the actual tensor-derived Tor₁ object is zero.
 The scalar action on the concrete coefficient module is a unit. -/

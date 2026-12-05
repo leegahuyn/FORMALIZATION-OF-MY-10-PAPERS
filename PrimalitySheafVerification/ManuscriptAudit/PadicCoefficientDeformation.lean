@@ -11,7 +11,7 @@ form of the hypothesis accommodates vanishing coefficients.
 
 namespace ManuscriptAudit.PadicCoefficientDeformation
 
-open PadicCoefficientTransfer Spt1.PadicLog
+open PadicCoefficientTransfer PadicLogNonzero Spt1.PadicLog
 open scoped BigOperators
 
 noncomputable section
@@ -65,10 +65,10 @@ theorem coefficientThreshold_scale_prime_pow_iff (m n k r : ℕ) (M Y : ℚ_[p])
   · intro h j hj
     have hTerm := h j hj
     rw [coefficient_scale, norm_mul, pow_add, norm_mul] at hTerm
-    exact (mul_le_mul_left₀ hPos).mp hTerm
+    exact (mul_le_mul_iff_right₀ hPos).mp hTerm
   · intro h j hj
     rw [coefficient_scale, norm_mul, pow_add, norm_mul]
-    exact (mul_le_mul_left₀ hPos).mpr (h j hj)
+    exact mul_le_mul_of_nonneg_left (h j hj) hPos.le
 
 /-- A perturbation of M inside the same coefficient ball preserves the gate. -/
 theorem coefficientThreshold_add_iff {m n k : ℕ} {M N Y : ℚ_[p]} {S : ℕ → ℚ_[p]}

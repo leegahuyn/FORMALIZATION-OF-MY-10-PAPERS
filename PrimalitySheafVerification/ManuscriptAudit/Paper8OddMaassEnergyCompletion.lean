@@ -34,6 +34,15 @@ def oddMaassEnergySubmodule : Submodule ℂ OddMaassGraphAmbient :=
 
 abbrev OddMaassEnergySpace := ↥oddMaassEnergySubmodule
 
+instance oddMaassCovariantPairInnerProductSpace : InnerProductSpace ℂ OddMaassCovariantPair :=
+  WithLp.instProdInnerProductSpace (𝕜 := ℂ) (E := OddMaassL2) (F := OddMaassL2)
+
+instance oddMaassGraphAmbientInnerProductSpace : InnerProductSpace ℂ OddMaassGraphAmbient :=
+  WithLp.instProdInnerProductSpace (𝕜 := ℂ) (E := ↥oddMaassHilbertSubmodule) (F := OddMaassCovariantPair)
+
+instance oddMaassEnergyInnerProductSpace : InnerProductSpace ℂ OddMaassEnergySpace :=
+  Submodule.innerProductSpace oddMaassEnergySubmodule
+
 instance : CompleteSpace OddMaassEnergySpace := by
   have hClosed : IsClosed (oddMaassEnergySubmodule : Set OddMaassGraphAmbient) := isClosed_closure
   exact hClosed.completeSpace_coe

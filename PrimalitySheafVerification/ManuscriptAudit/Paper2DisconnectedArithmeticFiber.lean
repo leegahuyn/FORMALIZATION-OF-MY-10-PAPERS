@@ -27,6 +27,10 @@ def family : X ⟶ Spec (CommRingCat.of ℤ) :=
 theorem family_smooth : Smooth family :=
   coprodLine_smooth ℤ
 
+theorem family_flat : Flat family := by
+  letI : Smooth family := family_smooth
+  infer_instance
+
 theorem family_finite_type : LocallyOfFiniteType family ∧ QuasiCompact family := by
   letI : Smooth family := family_smooth
   refine ⟨inferInstance, ?_⟩
@@ -110,6 +114,7 @@ end ManuscriptAudit.Paper2DisconnectedArithmeticFiber
 open Lean Elab Command in
 run_cmd do
   for name in [``ManuscriptAudit.Paper2DisconnectedArithmeticFiber.family_smooth,
+      ``ManuscriptAudit.Paper2DisconnectedArithmeticFiber.family_flat,
       ``ManuscriptAudit.Paper2DisconnectedArithmeticFiber.family_finite_type,
       ``ManuscriptAudit.Paper2DisconnectedArithmeticFiber.fiber_smooth,
       ``ManuscriptAudit.Paper2DisconnectedArithmeticFiber.fiberInclusion_isPullback,

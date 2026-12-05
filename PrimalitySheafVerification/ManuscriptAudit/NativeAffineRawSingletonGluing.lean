@@ -100,7 +100,6 @@ theorem exists_glue (hB : FiniteTupleApproximation A B) (hD : FiniteTupleApproxi
   have hL' := congrArg toUnder hL
   have hR' := congrArg toUnder hR
   dsimp only [toUnder] at hL' hR'
-  simp only [AlgHom.toUnder_comp] at hL' hR'
   obtain ⟨pre, hpre⟩ := NativeAffineRawRelativeGluing.exists_glue I hB
     (d (A := A) (B := B) (D := D)) r hr hCover hM hN
     (hom p).toUnder (hom q).toUnder v.toUnder w.toUnder hL' hR' z hpq

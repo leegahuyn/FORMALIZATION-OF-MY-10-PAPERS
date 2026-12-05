@@ -73,7 +73,9 @@ private def cover : (normalizedCusp K).OpenCover where
   X _ := B K
   f := chartInclusion K
   mem₀ := by
-    rw [Scheme.presieve₀_mem_precoverage_iff]
+    change Presieve.ofArrows (fun _ : Bool ↦ B K) (chartInclusion K) ∈
+      Scheme.precoverage @IsOpenImmersion (normalizedCusp K)
+    apply (Scheme.ofArrows_mem_precoverage_iff @IsOpenImmersion).mpr
     refine ⟨?_, ?_⟩
     · have h : Set.range (affineInclusion K) ∪ Set.range (lineInclusion K) = Set.univ :=
         congrArg (fun U : (normalizedCusp K).Opens ↦ (U : Set (normalizedCusp K)))

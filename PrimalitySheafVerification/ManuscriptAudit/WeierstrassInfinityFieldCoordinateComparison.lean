@@ -24,6 +24,9 @@ private abbrev C := WeierstrassInfinityChartAlgebra.Ring W
 private abbrev N := Neighborhood W
 private abbrev F := W.FunctionField
 private abbrev G := FractionRing (N W)
+
+local instance : IsDedekindDomain (N W) :=
+  WeierstrassInfinityDedekind.neighborhood_isDedekindDomain W
 private abbrev j := algebraMap W.CoordinateRing (F W)
 private abbrev n := algebraMap (N W) (G W)
 private abbrev e := functionFieldEquiv W

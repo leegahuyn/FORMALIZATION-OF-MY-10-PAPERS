@@ -86,7 +86,7 @@ def polynomialEquiv : B K ≃ₐ[A K] integralClosure (A K) (L K) := by
   · intro x
     letI := polynomial_is_integral_closure K
     have h : IsIntegral (A K) (toFraction K x.val) :=
-      (show IsIntegral (A K) x.val from x.property).map (toCuspFraction K)
+      (isIntegral_algHom_iff (toCuspFraction K) (toFraction_injective K)).2 x.property
     obtain ⟨b, hb⟩ := (IsIntegralClosure.isIntegral_iff (A := B K)).mp h
     refine ⟨b, Subtype.ext ((toFraction_injective K) ?_)⟩
     change toFraction K (algebraMap (B K) (L K) b) = toFraction K x.val
