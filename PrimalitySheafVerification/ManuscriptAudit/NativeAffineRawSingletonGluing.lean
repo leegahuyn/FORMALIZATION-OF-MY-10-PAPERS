@@ -110,8 +110,7 @@ theorem exists_glue (hB : FiniteTupleApproximation A B) (hD : FiniteTupleApproxi
     hM hN a b y g hL' hR' z hpq
   have hy : y ≫ AlgHom.toUnder (R := CommRingCat.of A) r =
       AlgHom.toUnder (R := CommRingCat.of A) M.toChart := by
-    change (r.comp v).toUnder = M.toChart.toUnder
-    rw [hv]
+    exact congrArg (fun k : M.carrier →ₐ[A] D ↦ AlgHom.toUnder (R := CommRingCat.of A) k) hv
   rw [hy, NativeAffineRawGluedRepresentatives.repr_stageOf, hz] at hpre
   exact ⟨pre, hpre⟩
 

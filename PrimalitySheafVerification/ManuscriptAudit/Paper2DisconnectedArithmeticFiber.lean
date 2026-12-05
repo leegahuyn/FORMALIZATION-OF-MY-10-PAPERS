@@ -20,6 +20,8 @@ set_option backward.isDefEq.respectTransparency false
 private abbrev ZLine := Spec (CommRingCat.of (Polynomial ℤ))
 private abbrev X := ZLine ⨿ ZLine
 
+local instance : Fact (Nat.Prime 5) := ⟨by decide⟩
+
 /-- The actual family over Spec ℤ. -/
 def family : X ⟶ Spec (CommRingCat.of ℤ) :=
   coprod.desc (lineMap ℤ) (lineMap ℤ)
@@ -52,8 +54,8 @@ private abbrev lineInclusion (a : Bool) : ZLine ⟶ X :=
 
 private theorem inclusion_over (a : Bool) : lineInclusion a ≫ family = lineMap ℤ := by
   cases a
-  · exact coprod.inl_desc
-  · exact coprod.inr_desc
+  · exact coprod.inl_desc (lineMap ℤ) (lineMap ℤ)
+  · exact coprod.inr_desc (lineMap ℤ) (lineMap ℤ)
 
 private theorem right_square :
     IsPullback (pullback.snd family residueMap) projection residueMap family :=
@@ -73,7 +75,10 @@ theorem fiberInclusion_isPullback (a : Bool) :
   exact h.of_right' right_square
 
 instance fiberInclusion_open (a : Bool) : IsOpenImmersion (fiberInclusion a) := by
-  have h : IsOpenImmersion (lineInclusion a) := by cases a <;> infer_instance
+  have h : IsOpenImmersion (lineInclusion a) := by
+    cases a
+    · exact inferInstanceAs (IsOpenImmersion (coprod.inl : ZLine ⟶ X))
+    · exact inferInstanceAs (IsOpenImmersion (coprod.inr : ZLine ⟶ X))
   exact MorphismProperty.of_isPullback (P := @IsOpenImmersion)
     (fiberInclusion_isPullback a).flip h
 

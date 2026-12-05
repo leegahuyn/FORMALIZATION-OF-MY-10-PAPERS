@@ -120,7 +120,8 @@ theorem basisHOne_square (P : C A) (x : Sheaf.H P 1) :
   change x₁.mapExactFunctor (R A S) = _ at h₁
   change x₂.mapExactFunctor (E S).inverse = _ at h₂
   rw [h₁, h₂]
-  exact precomp_natural (F A S ⋙ (E S).inverse) e' u v h x
+  have hn := map_natural (F A S ⋙ (E S).inverse) e' x
+  rw [Ext.comp_assoc_of_third_deg_zero, hn, Ext.mk₀_comp_mk₀_assoc, h]
 
 end
 

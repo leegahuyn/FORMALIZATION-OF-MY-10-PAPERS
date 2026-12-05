@@ -49,10 +49,15 @@ theorem negativeEtaPhaseComplex_differentiableAt (g : SL(2, ℤ)) (z : ℍ) :
       (Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.2 hn).ne')
   have hDInv : DifferentiableAt ℝ (fun w : ℂ => (denominator g w)⁻¹) (z : ℂ) :=
     ((differentiableAt_inv_iff.mpr hDen).restrictScalars ℝ).comp _ hD
+  have hEtaProduct : DifferentiableAt ℝ
+      (fun w : ℂ => ModularForm.eta w * (Real.sqrt ‖denominator g w‖ : ℂ)) (z : ℂ) :=
+    hEta0.fun_mul hS
+  have hEtaReciprocal : DifferentiableAt ℝ (fun w : ℂ => w⁻¹)
+      (ModularForm.eta z * (Real.sqrt ‖denominator g z‖ : ℂ)) :=
+    (differentiableAt_inv_iff.mpr hEtaDen).restrictScalars ℝ
   have hEtaInv : DifferentiableAt ℝ
       (fun w : ℂ => (ModularForm.eta w * (Real.sqrt ‖denominator g w‖ : ℂ))⁻¹) (z : ℂ) :=
-    ((differentiableAt_inv_iff.mpr hEtaDen).restrictScalars ℝ).comp _
-      (DifferentiableAt.fun_mul hEta0 hS)
+    hEtaReciprocal.comp (z : ℂ) hEtaProduct
   unfold negativeEtaPhaseComplex
   simp_rw [div_eq_mul_inv]
   exact DifferentiableAt.fun_mul (DifferentiableAt.fun_mul hEta1 hEtaInv)

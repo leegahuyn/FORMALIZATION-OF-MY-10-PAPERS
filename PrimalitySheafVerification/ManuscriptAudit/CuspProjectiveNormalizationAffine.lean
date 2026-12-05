@@ -104,7 +104,8 @@ set_option maxHeartbeats 4900000 in
 theorem normalizationAffineIso_inv_over :
     (normalizationAffineIso K).inv ≫ pullback.snd (normalizationMap K) (affineOpen K) =
       CuspScheme.cuspMap K := by
-  let a := (polynomialEquiv K).toRingEquiv.toCommRingCatIso.inv
+  let a := (RingEquiv.toCommRingCatIso (R := B K) (S := ↥(integralClosure (A K) (L K)))
+    (polynomialEquiv K).toRingEquiv).inv
   let e := normalizationSpecIso (A K) (L K)
   change (Spec.map a ≫ e.inv ≫ (punctureNormalizationIso K).hom) ≫
     pullback.snd (normalizationMap K) (affineOpen K) = _

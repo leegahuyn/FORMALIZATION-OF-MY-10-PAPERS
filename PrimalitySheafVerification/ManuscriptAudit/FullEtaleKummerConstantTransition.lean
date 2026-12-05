@@ -144,13 +144,14 @@ theorem constantKernelIso_step (n : ℕ) :
     (E X).counitIso.inv.naturality h
   rw [← Category.assoc h, hc, Category.assoc, ← Functor.map_comp]
   have hG : (S X l).g = (E X).functor.map (p X l) := rfl
-  rw [hG, ← Functor.map_comp]
-  congr 1
-  congr 1
-  change (E X).inverse.map h ≫ (comparisonArrow (X := X) (K := K) l n ≫
-    (F X).map (label k (l ^ n))) = (comparisonArrow (X := X) (K := K) l (n + 1) ≫
-      (F X).map (label k (l ^ (n + 1)))) ≫ p X l
-  rw [← Category.assoc, constantComparison_naturality, Category.assoc, affineStep_label, Category.assoc]
+  rw [hG, Category.assoc, ← Functor.map_comp]
+  have hLabel : (E X).inverse.map h ≫ rootLabel k l n =
+      rootLabel k l (n + 1) ≫ p X l := by
+    change (E X).inverse.map h ≫ (comparisonArrow (X := X) (K := K) l n ≫
+      (F X).map (label k (l ^ n))) = (comparisonArrow (X := X) (K := K) l (n + 1) ≫
+        (F X).map (label k (l ^ (n + 1)))) ≫ p X l
+    rw [← Category.assoc, constantComparison_naturality, Category.assoc, affineStep_label, Category.assoc]
+  rw [hLabel]
 
 end
 

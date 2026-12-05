@@ -123,7 +123,7 @@ theorem norm_oddCrossSum_coprime_six {n : ℕ} [NeZero n] (hC : n.Coprime 6) :
     push_cast at h
     have h' : (24 : ZMod n) * (u : ZMod n) = 1 := by
       simpa only [ZMod.natCast_self, zero_mul, add_zero] using h
-    exact isUnit_factor_term (by simpa only [mul_comm] using h')
+    exact isUnit_factor_term ((mul_comm (u : ZMod n) (24 : ZMod n)).trans h')
   let A := v * dedekindPhaseNumerator 1 n
   have hPhase : exponentialPhase ((A : ℂ) / 24) = ZMod.stdAddChar (A : ZMod 24) := by
     rw [exponentialPhase, ZMod.stdAddChar_coe]

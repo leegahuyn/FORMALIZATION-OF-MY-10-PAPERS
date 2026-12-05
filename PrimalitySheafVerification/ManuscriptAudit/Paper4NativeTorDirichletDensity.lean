@@ -56,8 +56,11 @@ theorem detector_good_progression_dirichlet_density {a q m d k : ℕ} [NeZero q]
   have h := good_progression_literal_dirichlet_density ha hm.ne' hd
   apply h.congr
   intro s
-  unfold detectorGoodProgressionSeries allPrimeSeriesOutside
-  simp only [Finset.notMem_empty, and_true]
+  have hAll : allPrimeSeriesOutside ∅ s =
+      ∑' p : ℕ, if p.Prime then (p : ℝ) ^ (-s) else 0 := by
+    simp [allPrimeSeriesOutside]
+  rw [hAll]
+  unfold detectorGoodProgressionSeries
   congr 1
   apply tsum_congr
   intro p

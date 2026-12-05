@@ -51,16 +51,21 @@ theorem unitPullback_comp (c : Sheaf.H (G X) 1) :
   change pullbackWith i (u i) (pullbackWith j (u j) c) = pullbackWith (i ≫ j) (u (i ≫ j)) c
   rw [pullbackWith_comp, restrictUnits_comp]
 
+private theorem unitPullback_congr {W Z : Scheme.{0}} {a b : W ⟶ Z}
+    [IsOpenImmersion a] [IsOpenImmersion b] (h : a = b) :
+    unitPullback a = unitPullback b := by
+  subst b
+  rfl
+
+set_option maxHeartbeats 2500000 in
 /-- Actual commutative squares induce commutative squares on H¹ of units. -/
 theorem unitPullback_comm {Y : Scheme.{0}} (a : V ⟶ Y) [IsOpenImmersion a]
     (b : Y ⟶ X) [IsOpenImmersion b] (h : i ≫ j = a ≫ b) (c : Sheaf.H (G X) 1) :
     unitPullback i (unitPullback j c) = unitPullback a (unitPullback b c) := by
-  rw [unitPullback_comp i j, unitPullback_comp a b]
-  let P (g : {f : V ⟶ X // IsOpenImmersion f}) :=
-    letI := g.property
-    unitPullback g.val c
-  exact congrArg P (Subtype.ext h :
-    (⟨i ≫ j, inferInstance⟩ : {f : V ⟶ X // IsOpenImmersion f}) = ⟨a ≫ b, inferInstance⟩)
+  calc
+    _ = unitPullback (i ≫ j) c := unitPullback_comp i j c
+    _ = unitPullback (a ≫ b) c := DFunLike.congr_fun (unitPullback_congr h) c
+    _ = _ := (unitPullback_comp a b c).symm
 
 end
 

@@ -60,6 +60,8 @@ theorem coordinates_pullback (u : Ext (nativeFree (openObject j)) (unitSheaf Y) 
   let e := chartIso f (U₁ := openObject i) (V₁ := openObject j) H
   let V := openObject j
   let U := openObject i
+  letI : WeaklyEtale U.hom := U.prop
+  letI : WeaklyEtale V.hom := V.prop
   let W := (baseChange f).obj V
   let s := proSections Y V (unitSheaf Y) b
   let p : W.left ⟶ V.left := pullback.fst V.hom f
@@ -75,10 +77,11 @@ theorem coordinates_pullback (u : Ext (nativeFree (openObject j)) (unitSheaf Y) 
       ((AddCommGrpCat.uliftFunctor.{1}.map (ringUnits.map p.appTop)) s) = _
     change ((AddCommGrpCat.uliftFunctor.{1}.map (ringUnits.map p.appTop)) ≫
       (AddCommGrpCat.uliftFunctor.{1}.map (ringUnits.map e.inv.left.appTop))) s = _
-    rw [← Functor.map_comp, ← Functor.map_comp, hΓ]
-  change specUnits _ _ (proSections X U (unitSheaf X)
+    rw [← Functor.map_comp, ← Functor.map_comp, hΓ] <;> rfl
+  change specUnits (CommRingCat.of S) U.hom (proSections X U (unitSheaf X)
       (Ext.addEquiv₀ (map f e (unitsPullback f) 0 (Ext.mk₀ b)))) =
-    (ringUnits.map a) (specUnits _ _ (proSections Y V (unitSheaf Y) (Ext.addEquiv₀ (Ext.mk₀ b))))
+    (ringUnits.map a) (specUnits (CommRingCat.of R) V.hom
+      (proSections Y V (unitSheaf Y) (Ext.addEquiv₀ (Ext.mk₀ b))))
   change proSections X U (unitSheaf X)
       (Ext.addEquiv₀ (map f e (unitsPullback f) 0 (Ext.mk₀ b))) =
     (unitSheaf X).obj.map e.inv.op (g.hom.app (op V) s) at h
@@ -86,7 +89,8 @@ theorem coordinates_pullback (u : Ext (nativeFree (openObject j)) (unitSheaf Y) 
   have he : ringUnits.map (Spec.map a).appTop ≫ (ringUnits.mapIso
         (Scheme.ΓSpecIso (CommRingCat.of S))).hom =
       (ringUnits.mapIso (Scheme.ΓSpecIso (CommRingCat.of R))).hom ≫ ringUnits.map a := by
-    simp only [Functor.mapIso_hom, ← Functor.map_comp, Scheme.ΓSpecIso_naturality]
+    simp only [Functor.mapIso_hom, ← Functor.map_comp]
+    exact congrArg ringUnits.map (Scheme.ΓSpecIso_naturality a)
   exact ConcreteCategory.congr_hom he s.down
 
 end

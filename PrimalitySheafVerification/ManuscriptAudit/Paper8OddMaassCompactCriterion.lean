@@ -26,16 +26,23 @@ theorem oddCoreEnergyVector_dense :
     · rintro ⟨f, rfl⟩
       exact ⟨oddCoreEnergyVector f, ⟨f, rfl⟩, rfl⟩
   intro z
-  rw [Topology.IsInducing.subtypeVal.closure_eq_preimage_closure_image, hImage]
-  exact z.property
+  rw [Topology.IsInducing.subtypeVal.closure_eq_preimage_closure_image]
+  change (z : OddMaassGraphAmbient) ∈ closure (((↑) : OddMaassEnergySpace → OddMaassGraphAmbient) ''
+    (Set.range oddCoreEnergyVector))
+  exact closure_mono hImage.ge z.property
 
+set_option maxHeartbeats 6000000 in
+set_option backward.isDefEq.respectTransparency false in
 theorem oddMaassEnergyInclusion_compact_of_smooth_cell_approx
     (hApprox : ∀ ε > (0 : ℝ), ∃ K : Submodule ℂ OddMaassL2, FiniteDimensional ℂ K ∧
       ∀ f : OddSmoothCompactCore, ∃ k : K, ‖oddCoreVector f - (k : OddMaassL2)‖ ≤ ε * ‖oddCoreEnergyGraph f‖) :
     IsCompactOperator oddMaassEnergyInclusion := by
-  let J := oddMaassHilbertSubmodule.subtypeL.comp oddMaassEnergyInclusion
+  letI : NormedSpace ℂ OddMaassEnergySpace := oddMaassEnergyInnerProductSpace.toNormedSpace
+  let J : OddMaassEnergySpace →L[ℂ] OddMaassL2 :=
+    oddMaassHilbertSubmodule.subtypeL.comp oddMaassEnergyInclusion
   have hJ : IsCompactOperator J := by
-    apply isCompactOperator_of_dense_core_cell_approx J oddCoreEnergyVector_dense
+    refine isCompactOperator_of_dense_core_cell_approx (V := OddMaassEnergySpace) (H := OddMaassL2)
+      J oddCoreEnergyVector_dense ?_
     intro ε hε
     obtain ⟨K, hK, hF⟩ := hApprox ε hε
     refine ⟨K, hK, ?_⟩
@@ -51,11 +58,14 @@ theorem oddMaassEnergyInclusion_compact_of_smooth_cell_approx
     rfl
   rwa [hEq] at hR
 
+set_option maxHeartbeats 6000000 in
+set_option backward.isDefEq.respectTransparency false in
 theorem oddMaassVariationalResolvent_compact_of_smooth_cell_approx
     (hApprox : ∀ ε > (0 : ℝ), ∃ K : Submodule ℂ OddMaassL2, FiniteDimensional ℂ K ∧
       ∀ f : OddSmoothCompactCore, ∃ k : K, ‖oddCoreVector f - (k : OddMaassL2)‖ ≤ ε * ‖oddCoreEnergyGraph f‖) :
-    IsCompactOperator oddMaassVariationalResolvent :=
-  energyFormResolvent_compact (H := ↥oddMaassHilbertSubmodule) (V := OddMaassEnergySpace)
+    IsCompactOperator oddMaassVariationalResolvent := by
+  unfold oddMaassVariationalResolvent
+  exact energyFormResolvent_compact (H := ↥oddMaassHilbertSubmodule) (V := OddMaassEnergySpace)
     oddMaassEnergyInclusion
     (oddMaassEnergyInclusion_compact_of_smooth_cell_approx hApprox)
 

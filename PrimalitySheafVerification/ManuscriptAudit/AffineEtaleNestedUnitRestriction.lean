@@ -43,7 +43,7 @@ private def targetUnitsIso : (P A S j).obj (F (Y := Y)) ≅ G S :=
   ((e A S j).app (F (Y := Y))).symm ≪≫
     (R A S).mapIso (affineUnitsIso j) ≪≫ restrictionUnitsIso (i A S)
 
-private theorem comparison (x : Sheaf.H ((L j).obj (F (Y := Y))) 1) :
+private theorem comparison (x : Sheaf.H ((L A j).obj (F (Y := Y))) 1) :
     Sheaf.H.map (targetUnitsIso A S j).hom 1 (affineNestedHOne A S j (F (Y := Y)) x) =
     restrictHOne A S (Sheaf.H.map (affineUnitsIso j).hom 1 x) := by
   let z := Ext.mk₀ (restrictionConstant A S)

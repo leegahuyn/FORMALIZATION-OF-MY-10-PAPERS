@@ -17,7 +17,8 @@ noncomputable section
 def complexGammaLaplace (a z : ℂ) : ℂ :=
   ∫ t in Ioi (0 : ℝ), (t : ℂ) ^ (a - 1) * Complex.exp (-z * (t : ℂ))
 
-private theorem integrable_real_gamma_rate {a r : ℝ} (ha : 0 < a) (hr : 0 < r) :
+/-- Integrability of the real Gamma profile with positive shape and rate. -/
+theorem integrable_real_gamma_rate {a r : ℝ} (ha : 0 < a) (hr : 0 < r) :
     IntegrableOn (fun t : ℝ => Real.exp (-r * t) * t ^ (a - 1)) (Ioi 0) := by
   let G (t : ℝ) := Real.exp (-t) * t ^ (a - 1)
   have hG : IntegrableOn G (Ioi (r * 0)) := by
