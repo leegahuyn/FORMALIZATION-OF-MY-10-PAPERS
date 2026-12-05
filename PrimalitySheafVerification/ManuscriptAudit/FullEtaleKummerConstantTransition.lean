@@ -142,7 +142,9 @@ theorem constantKernelIso_step (n : ℕ) :
         (E X).counitIso.inv.app ((constantSheaf (J X) C).obj (M K l (n + 1))) ≫
           (E X).functor.map ((E X).inverse.map h) :=
     (E X).counitIso.inv.naturality h
-  rw [← Category.assoc h, hc, Category.assoc, Category.assoc, ← Functor.map_comp, ← Functor.map_comp]
+  rw [← Category.assoc h, hc, Category.assoc, ← Functor.map_comp]
+  have hG : (S X l).g = (E X).functor.map (p X l) := rfl
+  rw [hG, ← Functor.map_comp]
   congr 1
   congr 1
   change (E X).inverse.map h ≫ (comparisonArrow (X := X) (K := K) l n ≫

@@ -149,7 +149,7 @@ theorem all_closed_prime_numbers_not_constructible :
     ext x
     constructor
     · rintro ⟨p, hp, rfl⟩
-      exact ⟨p, hp, by simp [Nat.ModEq], rfl⟩
+      exact ⟨p, hp, Nat.modEq_one, rfl⟩
     · rintro ⟨p, hp, _, h⟩
       exact ⟨p, hp, h⟩
   rw [hEq]
@@ -194,7 +194,7 @@ run_cmd do
   for name in [``finite_of_constructible_closed_points, ``primePoint_eq_iff, ``primePoint_ne_generic,
       ``progression_basicOpen_inter_infinite, ``progression_not_constructible,
       ``restricted_progression_not_constructible, ``progression_exact_abelian_detection_eq_zero,
-      ``all_closed_prime_numbers_not_constructible] do
+      ``all_closed_prime_numbers_not_constructible, ``no_exact_prime_support_for_finite_stratification] do
     let dependencies ← collectAxioms name
     let unexpected := dependencies.filter (fun axiomName ↦ !allowed.contains axiomName)
     unless unexpected.isEmpty do

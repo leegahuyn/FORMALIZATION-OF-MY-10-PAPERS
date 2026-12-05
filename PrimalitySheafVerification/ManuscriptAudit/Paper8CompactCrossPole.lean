@@ -66,8 +66,10 @@ theorem compact_cross_pairing_of_shifted_resolvent_solution {H : Type*}
     rw [hExp] at hMult
     have hB : (μ - (ν : ℂ)) * b ν = μ * (ν : ℂ) * a ν := by
       linear_combination hMult
+    symm
     apply (div_eq_iff (pow_ne_zero 2 hμ)).2
     rw [div_mul_eq_mul_div₀]
+    symm
     apply (div_eq_iff (sub_ne_zero.mpr (hOff ν))).2
     linear_combination -hB
   have hSum : HasSum (fun ν => a ν / (μ - (ν : ℂ)))

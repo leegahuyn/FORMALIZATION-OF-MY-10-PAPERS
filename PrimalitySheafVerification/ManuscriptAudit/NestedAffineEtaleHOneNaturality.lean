@@ -85,6 +85,26 @@ private def sequenceComparison :
     rw [← Category.assoc, PreservesCokernel.π_iso_hom]
     simp [induced, inducedCokernelIso, cokernel.mapIso]
 
+private abbrev D (B : Type) [CommRing B] :=
+  Sheaf (Scheme.AffineEtale.topology (X B)) AddCommGrpCat.{0}
+
+private theorem connecting_formula (B : Type) [CommRing B] {F I : D B}
+    (m : F ⟶ I) [Mono m] (x : (cokernel m).obj.obj (op (baseObject B))) :
+    connectingSection m (terminal B) x =
+      (Ext.mk₀ (sectionHom B (cokernel m) x)).comp (short_exact m).extClass (zero_add 1) :=
+  congrArg (fun s : Ext (constantInteger B) (cokernel m) 0 =>
+    s.comp (short_exact m).extClass (zero_add 1)) (mk₀_sectionHom B (cokernel m) x).symm
+
+set_option maxHeartbeats 6500000 in
+private theorem affineNestedHOne_connectingHom (s : constantInteger A ⟶ cokernel ((L A j).map m)) :
+    affineNestedHOne A S j F ((Ext.mk₀ s).comp (short_exact ((L A j).map m)).extClass (zero_add 1)) =
+      (Ext.mk₀ (restrictionConstant A S ≫ (R A S).map s ≫ cokernelComparison A S j m)).comp
+        (short_exact ((P A S j).map m)).extClass (zero_add 1) :=
+  ConnectingExtNaturality.map_connecting (C := D A) (D := D S) (R A S)
+    (S := seq ((L A j).map m)) (T := seq ((P A S j).map m))
+    (short_exact ((L A j).map m)) (short_exact ((P A S j).map m))
+    (sequenceComparison A S j m) (restrictionConstant A S) s
+
 set_option maxHeartbeats 6500000 in
 /-- The affine derived map sends an actual connecting representative to
 the connecting representative of the actual restricted section. -/
@@ -96,23 +116,21 @@ theorem affineNestedHOne_connecting
           (restrictedCokernelSection A S j m x)) := by
   let a := (L A j).map m
   let b := (P A S j).map m
-  let q := sequenceComparison A S j m
   let g := cokernelComparison A S j m
+  let s := sectionHom A (cokernel a) x
   let z : (cokernel b).obj.obj (op (baseObject S)) :=
     (induced A S j m).hom.hom.app (op (baseObject S)) (restrictedCokernelSection A S j m x)
   have hz := sectionHom_restrict A S g x
-  change sectionHom S (cokernel b) z =
-    restrictionConstant A S ≫ (R A S).map (sectionHom A (cokernel a) x) ≫ g at hz
-  have h := ConnectingExtNaturality.map_connecting (R A S)
-    (short_exact a) (short_exact b) q (restrictionConstant A S) (sectionHom A (cokernel a) x)
-  change (Ext.mk₀ (restrictionConstant A S)).comp
-      ((((Ext.mk₀ (sectionHom A (cokernel a) x)).comp (short_exact a).extClass (zero_add 1)).
-        mapExactFunctor (R A S)).comp (Ext.mk₀ ((e A S j).app F).hom)
-          (add_zero 1)) (zero_add 1) =
-    (Ext.mk₀ (restrictionConstant A S ≫ (R A S).map (sectionHom A (cokernel a) x) ≫
-      g)).comp (short_exact b).extClass (zero_add 1) at h
-  rw [← hz, mk₀_sectionHom, mk₀_sectionHom] at h
-  exact h
+  change sectionHom S (cokernel b) z = restrictionConstant A S ≫ (R A S).map s ≫ g at hz
+  calc
+    _ = affineNestedHOne A S j F ((Ext.mk₀ s).comp (short_exact a).extClass (zero_add 1)) :=
+      congrArg (affineNestedHOne A S j F) (connecting_formula A a x)
+    _ = (Ext.mk₀ (restrictionConstant A S ≫ (R A S).map s ≫ g)).comp
+        (short_exact b).extClass (zero_add 1) := affineNestedHOne_connectingHom A S j m s
+    _ = (Ext.mk₀ (sectionHom S (cokernel b) z)).comp (short_exact b).extClass (zero_add 1) :=
+      congrArg (fun t : constantInteger S ⟶ cokernel b =>
+        (Ext.mk₀ t).comp (short_exact b).extClass (zero_add 1)) hz.symm
+    _ = _ := (connecting_formula S b z).symm
 
 variable [Injective I]
 

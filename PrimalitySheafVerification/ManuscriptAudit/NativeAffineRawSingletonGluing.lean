@@ -95,15 +95,24 @@ theorem exists_glue (hB : FiniteTupleApproximation A B) (hD : FiniteTupleApproxi
     RingHom.finitePresentation_algebraMap.mpr inferInstance
   have hN : (algebraMap A N.carrier).FinitePresentation :=
     RingHom.finitePresentation_algebraMap.mpr inferInstance
-  let toUnder (k : M.carrier →ₐ[A] F ⊗[B] F) :=
-    AlgHom.toUnder (R := CommRingCat.of A) k
-  have hL' := congrArg toUnder hL
-  have hR' := congrArg toUnder hR
-  dsimp only [toUnder] at hL' hR'
+  let a := AlgHom.toUnder (R := CommRingCat.of A) (hom p)
+  let b := AlgHom.toUnder (R := CommRingCat.of A) (hom q)
+  let y := AlgHom.toUnder (R := CommRingCat.of A) v
+  let g := AlgHom.toUnder (R := CommRingCat.of A) w
+  let toUnder (k : M.carrier →ₐ[A] F ⊗[B] F) := AlgHom.toUnder (R := CommRingCat.of A) k
+  have hL' : a ≫ g = y ≫ AlgHom.toUnder (R := CommRingCat.of A) l :=
+    congrArg toUnder hL
+  have hR' : b ≫ g = y ≫ AlgHom.toUnder (R := CommRingCat.of A) h :=
+    congrArg toUnder hR
   obtain ⟨pre, hpre⟩ := NativeAffineRawRelativeGluing.exists_glue I hB
-    (d (A := A) (B := B) (D := D)) r hr hCover hM hN
-    (hom p).toUnder (hom q).toUnder v.toUnder w.toUnder hL' hR' z hpq
-  rw [← AlgHom.toUnder_comp, hv, NativeAffineRawGluedRepresentatives.repr_stageOf, hz] at hpre
+    (d (A := A) (B := B) (D := D)) r hr hCover
+    (M := original (A := A) M.carrier) (N := original (A := A) N.carrier)
+    hM hN a b y g hL' hR' z hpq
+  have hy : y ≫ AlgHom.toUnder (R := CommRingCat.of A) r =
+      AlgHom.toUnder (R := CommRingCat.of A) M.toChart := by
+    change (r.comp v).toUnder = M.toChart.toUnder
+    rw [hv]
+  rw [hy, NativeAffineRawGluedRepresentatives.repr_stageOf, hz] at hpre
   exact ⟨pre, hpre⟩
 
 end

@@ -76,7 +76,11 @@ private theorem extPullback_class (s : Z X ⟶ cokernel m) :
   have h := ConnectingExtNaturality.map_connecting (C := C X) (D := C U) (R j)
     (S := seq m) (T := seq (m' j m)) (short_exact m) (short_exact (m' j m))
     (sequenceMap j m) (constantIntegerIso j).hom s
-  simpa only [sequenceMap, Ext.comp_mk₀_id] using h
+  change (Ext.mk₀ (constantIntegerIso j).hom).comp
+      ((((Ext.mk₀ s).comp (short_exact m).extClass (zero_add 1)).mapExactFunctor (R j)).comp
+        (Ext.mk₀ (𝟙 ((R j).obj F))) (add_zero 1)) (zero_add 1) = _ at h
+  rw [Ext.comp_mk₀_id] at h
+  exact h
 
 private theorem extPullback_connecting (x : (cokernel m).obj.obj (op (T X))) :
     extPullback j F (connectingSection m (t X) x) =

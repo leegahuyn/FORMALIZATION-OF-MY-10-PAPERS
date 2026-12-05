@@ -38,7 +38,8 @@ theorem negativeEtaPhaseComplex_differentiableAt (g : SL(2, ℤ)) (z : ℍ) :
     fun_prop
   have hDen := denominator_ne_zero g z
   have hn := norm_pos_iff.mpr hDen
-  have hN := hD.norm hDen
+  have hN : DifferentiableAt ℝ (fun w : ℂ => ‖denominator g w‖) (z : ℂ) :=
+    DifferentiableAt.norm ℂ hD hDen
   have hS : DifferentiableAt ℝ (fun w : ℂ => (Real.sqrt ‖denominator g w‖ : ℂ)) (z : ℂ) :=
     Complex.ofRealCLM.differentiableAt.comp _ (hN.sqrt hn.ne')
   have hNC : DifferentiableAt ℝ (fun w : ℂ => (‖denominator g w‖ : ℂ)) (z : ℂ) :=
@@ -46,7 +47,16 @@ theorem negativeEtaPhaseComplex_differentiableAt (g : SL(2, ℤ)) (z : ℍ) :
   have hEtaDen : ModularForm.eta z * (Real.sqrt ‖denominator g z‖ : ℂ) ≠ 0 :=
     mul_ne_zero (ModularForm.eta_ne_zero z.im_pos)
       (Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.2 hn).ne')
-  exact (hEta1.div (hEta0.mul hS) hEtaDen).mul (hNC.div hD hDen)
+  have hDInv : DifferentiableAt ℝ (fun w : ℂ => (denominator g w)⁻¹) (z : ℂ) :=
+    ((differentiableAt_inv_iff.mpr hDen).restrictScalars ℝ).comp _ hD
+  have hEtaInv : DifferentiableAt ℝ
+      (fun w : ℂ => (ModularForm.eta w * (Real.sqrt ‖denominator g w‖ : ℂ))⁻¹) (z : ℂ) :=
+    ((differentiableAt_inv_iff.mpr hEtaDen).restrictScalars ℝ).comp _
+      (DifferentiableAt.fun_mul hEta0 hS)
+  unfold negativeEtaPhaseComplex
+  simp_rw [div_eq_mul_inv]
+  exact DifferentiableAt.fun_mul (DifferentiableAt.fun_mul hEta1 hEtaInv)
+    (DifferentiableAt.fun_mul hNC hDInv)
 
 theorem negativeEtaPhaseComplex_fderiv (g : SL(2, ℤ)) (z : ℍ) (v : ℂ) :
     fderiv ℝ (negativeEtaPhaseComplex g) (z : ℂ) v =
@@ -61,9 +71,9 @@ theorem negativeEtaPhaseComplex_fderiv (g : SL(2, ℤ)) (z : ℍ) (v : ℂ) :
   have ha₀ : a 0 = w := by simp [a]
   have ha : HasDerivAt a v 0 := by
     simpa only [a, Complex.ofReal_one, one_mul, zero_add] using
-      (hasDerivAt_const (0 : ℝ) w).add (((hasDerivAt_id' (0 : ℝ)).ofReal_comp).mul_const v)
+      HasDerivAt.const_add w (((hasDerivAt_id' (0 : ℝ)).ofReal_comp).mul_const v)
   have hD (t : ℝ) : denominator g (a t) = d + (t : ℂ) * e := by
-    unfold denominator a d e
+    unfold a d e denominator
     ring
   have hd : d ≠ 0 := denominator_ne_zero g z
   have hp : p ≠ 0 := by
@@ -78,7 +88,7 @@ theorem negativeEtaPhaseComplex_fderiv (g : SL(2, ℤ)) (z : ℍ) (v : ℂ) :
   have hP : HasDerivAt (fun t => negativeEtaPhaseComplex g (a t)) p' 0 :=
     hAt.comp_hasDerivAt 0 ha
   have hP2 : HasDerivAt (fun t => negativeEtaPhaseComplex g (a t) ^ 2) (2 * p * p') 0 := by
-    have hTmp := hP.pow 2
+    have hTmp := hP.fun_pow 2
     rw [ha₀, negativeEtaPhaseComplex_coe g z] at hTmp
     simpa only [Nat.cast_ofNat, Nat.reduceSub, pow_one, p, mul_assoc] using hTmp
   have haIm₀ : 0 < (a 0).im := by rw [ha₀]; exact z.im_pos

@@ -29,9 +29,7 @@ theorem normalized_allPrimeSeriesOutside (F : Finset ℕ) :
   congr 1
   apply tsum_congr
   intro p
-  have hMod : p ≡ 1 [MOD 1] := by
-    change p % 1 = 1 % 1
-    simp
+  have hMod : p ≡ 1 [MOD 1] := Nat.modEq_one
   simp only [hMod, true_and]
 
 /-- Replace the real logarithmic normalizer by the literal prime denominator,

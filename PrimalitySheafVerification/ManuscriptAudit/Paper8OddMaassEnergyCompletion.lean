@@ -82,14 +82,18 @@ set_option maxHeartbeats 1200000 in
 def oddMaassVariationalResolvent : OddMaassHilbertSpace →L[ℂ] OddMaassHilbertSpace :=
   energyFormResolvent (H := ↥oddMaassHilbertSubmodule) (V := OddMaassEnergySpace) oddMaassEnergyInclusion
 
-set_option maxHeartbeats 1200000 in
-theorem oddMaassVariationalResolvent_symmetric : oddMaassVariationalResolvent.IsSymmetric :=
-  energyFormResolvent_symmetric (H := ↥oddMaassHilbertSubmodule) (V := OddMaassEnergySpace)
+set_option maxHeartbeats 6000000 in
+set_option backward.isDefEq.respectTransparency false in
+theorem oddMaassVariationalResolvent_symmetric : oddMaassVariationalResolvent.toLinearMap.IsSymmetric := by
+  unfold oddMaassVariationalResolvent
+  exact energyFormResolvent_symmetric (H := ↥oddMaassHilbertSubmodule) (V := OddMaassEnergySpace)
     oddMaassEnergyInclusion
 
-set_option maxHeartbeats 1200000 in
-theorem oddMaassVariationalResolvent_injective : Function.Injective oddMaassVariationalResolvent :=
-  energyFormResolvent_injective (H := ↥oddMaassHilbertSubmodule) (V := OddMaassEnergySpace)
+set_option maxHeartbeats 6000000 in
+set_option backward.isDefEq.respectTransparency false in
+theorem oddMaassVariationalResolvent_injective : Function.Injective oddMaassVariationalResolvent := by
+  unfold oddMaassVariationalResolvent
+  exact energyFormResolvent_injective (H := ↥oddMaassHilbertSubmodule) (V := OddMaassEnergySpace)
     oddMaassEnergyInclusion oddMaassEnergyInclusion_dense
 
 end

@@ -48,7 +48,8 @@ private theorem coeff_surjective :
   exact ⟨Polynomial.C a, by simp⟩
 
 private theorem origin_closed : IsClosedImmersion (origin K) :=
-  IsClosedImmersion.spec_of_surjective (coeff_surjective K)
+  IsClosedImmersion.spec_of_surjective
+    (CommRingCat.ofHom (Polynomial.constantCoeff : Polynomial K →+* K)) (coeff_surjective K)
 
 private theorem origin_over : origin K ≫ lineMap K = 𝟙 (Base K) := by
   have h : CommRingCat.ofHom (algebraMap K (Polynomial K)) ≫

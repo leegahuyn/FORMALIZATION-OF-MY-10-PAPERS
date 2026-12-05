@@ -53,9 +53,10 @@ private theorem fixed :
 def coordinateFrobenius : (V K W).CoordinateRing ≃+* (V K W).CoordinateRing :=
   (coordinateEquiv (V K W) (σ k K)).trans (coordinateTransport (fixed k K W))
 
+set_option maxHeartbeats 5000000 in
+set_option maxRecDepth 2400 in
 /-- The spectrum map of the literal coordinate-ring automorphism is
 the actual affine chart restriction of the projective Frobenius. -/
-set_option maxHeartbeats 1600000 in
 theorem spec_coordinateFrobenius :
     Spec.map (CommRingCat.ofHom (coordinateFrobenius k K W).toRingHom) =
       (affineFrobenius k K W).hom := by

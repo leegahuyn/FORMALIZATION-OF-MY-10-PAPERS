@@ -55,7 +55,12 @@ theorem unitPullback_comp (c : Sheaf.H (G X) 1) :
 theorem unitPullback_comm {Y : Scheme.{0}} (a : V ⟶ Y) [IsOpenImmersion a]
     (b : Y ⟶ X) [IsOpenImmersion b] (h : i ≫ j = a ≫ b) (c : Sheaf.H (G X) 1) :
     unitPullback i (unitPullback j c) = unitPullback a (unitPullback b c) := by
-  rw [unitPullback_comp i j, unitPullback_comp a b, h]
+  rw [unitPullback_comp i j, unitPullback_comp a b]
+  let P (g : {f : V ⟶ X // IsOpenImmersion f}) :=
+    letI := g.property
+    unitPullback g.val c
+  exact congrArg P (Subtype.ext h :
+    (⟨i ≫ j, inferInstance⟩ : {f : V ⟶ X // IsOpenImmersion f}) = ⟨a ≫ b, inferInstance⟩)
 
 end
 

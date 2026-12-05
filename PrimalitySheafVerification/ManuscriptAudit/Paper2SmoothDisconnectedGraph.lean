@@ -28,8 +28,8 @@ def structureMap : twoLines K ⟶ Spec (CommRingCat.of K) :=
 /-- A disjoint union of two affine lines is smooth over the base ring. -/
 theorem coprodLine_smooth (R : Type) [CommRing R] :
     Smooth (coprod.desc (lineMap R) (lineMap R)) := by
-  let A := Spec (CommRingCat.of (Polynomial R))
-  let 𝒰 := coprodOpenCover.{0} A A
+  let A : Scheme.{0} := Spec (CommRingCat.of (Polynomial R))
+  let 𝒰 : Scheme.OpenCover.{0,0} (A ⨿ A) := coprodOpenCover A A
   letI : ∀ i, IsAffine (𝒰.X i) := by
     rintro (i | i) <;> exact inferInstanceAs (IsAffine A)
   refine HasRingHomProperty.of_source_openCover
@@ -135,9 +135,9 @@ def actualDualGraph : SimpleGraph (irreducibleComponents (twoLines K)) where
 
 theorem actualDualGraph_empty : actualDualGraph K = ⊥ := by
   ext a b
-  have ha := a.property
-  have hb := b.property
-  rw [irreducibleComponents_eq_range] at ha hb
+  have hRange (Z : Set (twoLines K)) := Set.ext_iff.mp (irreducibleComponents_eq_range K) Z
+  have ha := (hRange a.val).mp a.property
+  have hb := (hRange b.val).mp b.property
   obtain ⟨i, hi⟩ := ha
   obtain ⟨j, hj⟩ := hb
   constructor

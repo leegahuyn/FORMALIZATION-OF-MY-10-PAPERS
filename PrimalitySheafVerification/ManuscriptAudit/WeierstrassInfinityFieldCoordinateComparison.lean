@@ -98,6 +98,8 @@ private theorem maps_constant (a : K) :
   rw [IsScalarTower.algebraMap_apply K (N W) (Puncture W), punctureToLocalFractionField_base,
     ← IsScalarTower.algebraMap_apply K (C W) (N W)]
 
+set_option maxRecDepth 4000 in
+set_option maxHeartbeats 1800000 in
 /-- The function-field isomorphism used by the actual projective generic
 point equals the homomorphism used to compute the genuine infinity valuation. -/
 theorem functionFieldEquiv_toRingHom_eq :
