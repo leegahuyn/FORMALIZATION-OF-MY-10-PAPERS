@@ -43,17 +43,25 @@ private theorem local_prime_power {p n : ℕ} [Fact p.Prime] (hp : p ≠ 2) (hn 
     have hP : LocalSquareRootBound p := by
       intro _ a ha
       exact norm_jacobi_sum_prime hp a ha
-    exact Eq.mpr (congrArg LocalSquareRootBound (pow_one p)) hP
+    have hTransport := @Eq.mpr (LocalSquareRootBound (p ^ 1)) (LocalSquareRootBound p)
+      (congrArg LocalSquareRootBound (pow_one p)) (@hP)
+    exact @hTransport
   let r := n / 2
   have hr : 0 < r := by dsimp only [r]; omega
   by_cases hE : n % 2 = 0
   · have he : n = r + r := by dsimp only [r]; omega
     have hN : p ^ n = p ^ r * p ^ r := by rw [← pow_add, ← he]
-    exact Eq.mpr (congrArg LocalSquareRootBound hN) (local_even (p := p) hp hr)
+    have hTransport := @Eq.mpr (LocalSquareRootBound (p ^ n))
+      (LocalSquareRootBound (p ^ r * p ^ r)) (congrArg LocalSquareRootBound hN)
+      (@local_even p r inferInstance hp hr)
+    exact @hTransport
   · have he : n = r + (1 + r) := by dsimp only [r]; omega
     have hN : p ^ n = p ^ r * (p * p ^ r) := by
       rw [he, pow_add, pow_add, pow_one]
-    exact Eq.mpr (congrArg LocalSquareRootBound hN) (local_odd (p := p) hp hr)
+    have hTransport := @Eq.mpr (LocalSquareRootBound (p ^ n))
+      (LocalSquareRootBound (p ^ r * (p * p ^ r))) (congrArg LocalSquareRootBound hN)
+      (@local_odd p r inferInstance hp hr)
+    exact @hTransport
 
 theorem norm_jacobi_sum_prime_power {p n : ℕ} [Fact p.Prime] [NeZero (p ^ n)]
     (hp : p ≠ 2) (hn : 0 < n) (a : ZMod (p ^ n)) (ha : IsUnit a) :

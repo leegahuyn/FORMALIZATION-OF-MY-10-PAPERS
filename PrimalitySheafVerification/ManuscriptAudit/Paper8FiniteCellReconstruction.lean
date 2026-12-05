@@ -94,7 +94,9 @@ theorem phaseCellReconstruction_error_le (C : ι → Set α) (u : ι → α → 
         ENNReal.ofReal (‖F z - a i * u i z‖ ^ 2) :=
       indicator_of_mem hi.1 _
     rw [← hterm]
-    exact Finset.single_le_sum (fun _ _ => bot_le) (Finset.mem_univ i)
+    have hNonneg (j : ι) : (0 : ℝ≥0∞) ≤
+        (C j).indicator (fun w => ENNReal.ofReal (‖F w - a j * u j w‖ ^ 2)) z := zero_le _
+    exact Finset.single_le_sum (fun j _ => hNonneg j) (Finset.mem_univ i)
   · have hCompl : z ∈ (⋃ i, C i)ᶜ := h
     rw [phaseCellReconstruction_of_notMem u a h, sub_zero, indicator_of_mem hCompl]
     exact le_add_of_nonneg_right (by positivity)

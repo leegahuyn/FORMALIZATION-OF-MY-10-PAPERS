@@ -34,8 +34,8 @@ private theorem regularPart_deriv {s : ℝ} (hs : 1 < s) :
     HasDerivAt (regularPart a) (-primeSeries a s + c (q := q) / (s - 1)) s := by
   have hArg : HasDerivAt (fun x : ℝ ↦ x - 1) 1 s := (hasDerivAt_id s).sub_const 1
   have hLog : HasDerivAt (fun x : ℝ ↦ Real.log (x - 1)) (s - 1)⁻¹ s := by
-    simpa only [Function.comp_apply, mul_one] using
-      (Real.hasDerivAt_log (sub_ne_zero.mpr hs.ne')).comp s hArg
+    rw [← one_div]
+    exact hArg.log (sub_ne_zero.mpr hs.ne')
   change HasDerivAt (primeDirichletSeries a + (fun x : ℝ ↦ c (q := q) * Real.log (x - 1)))
     (-primeSeries a s + c (q := q) / (s - 1)) s
   rw [div_eq_mul_inv]

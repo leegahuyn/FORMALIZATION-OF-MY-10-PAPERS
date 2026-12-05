@@ -85,18 +85,25 @@ theorem exists_glue (hB : FiniteTupleApproximation A B) (hD : FiniteTupleApproxi
     apply AlgHom.ext
     intro t
     exact DFunLike.congr_fun hq ((1 : B) ⊗ₜ[A] t)
+  have hME : (algebraMap A M.carrier).Etale := RingHom.etale_algebraMap.mpr inferInstance
+  have hNE : (algebraMap A N.carrier).Etale := RingHom.etale_algebraMap.mpr inferInstance
   letI : Etale (Spec.map (original (A := A) M.carrier).hom) :=
-    (HasRingHomProperty.Spec_iff (P := @Etale) (φ := (original (A := A) M.carrier).hom)).mpr
-      ((RingHom.etale_algebraMap).mpr inferInstance)
+    (HasRingHomProperty.Spec_iff (P := @Etale)).mpr hME
   letI : Etale (Spec.map (original (A := A) N.carrier).hom) :=
-    (HasRingHomProperty.Spec_iff (P := @Etale) (φ := (original (A := A) N.carrier).hom)).mpr
-      ((RingHom.etale_algebraMap).mpr inferInstance)
+    (HasRingHomProperty.Spec_iff (P := @Etale)).mpr hNE
+  have hM : (algebraMap A M.carrier).FinitePresentation :=
+    RingHom.finitePresentation_algebraMap.mpr inferInstance
+  have hN : (algebraMap A N.carrier).FinitePresentation :=
+    RingHom.finitePresentation_algebraMap.mpr inferInstance
+  let toUnder (k : M.carrier →ₐ[A] F ⊗[B] F) :=
+    AlgHom.toUnder (R := CommRingCat.of A) k
+  have hL' := congrArg toUnder hL
+  have hR' := congrArg toUnder hR
+  dsimp only [toUnder] at hL' hR'
+  simp only [AlgHom.toUnder_comp] at hL' hR'
   obtain ⟨pre, hpre⟩ := NativeAffineRawRelativeGluing.exists_glue I hB
-    (d (A := A) (B := B) (D := D)) r hr hCover
-    ((RingHom.finitePresentation_algebraMap).mpr inferInstance)
-    ((RingHom.finitePresentation_algebraMap).mpr inferInstance)
-    (hom p).toUnder (hom q).toUnder v.toUnder w.toUnder
-    (congrArg AlgHom.toUnder hL) (congrArg AlgHom.toUnder hR) z hpq
+    (d (A := A) (B := B) (D := D)) r hr hCover hM hN
+    (hom p).toUnder (hom q).toUnder v.toUnder w.toUnder hL' hR' z hpq
   rw [← AlgHom.toUnder_comp, hv, NativeAffineRawGluedRepresentatives.repr_stageOf, hz] at hpre
   exact ⟨pre, hpre⟩
 

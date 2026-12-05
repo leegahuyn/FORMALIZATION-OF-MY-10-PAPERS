@@ -56,7 +56,7 @@ theorem order_lift_mul (v : (N W)ˣ) (n : ℤ) :
     order W (Additive.ofMul (mapUnit (s W) v * primeUnit (s W) ^ n)) = n := by
   change order W (Additive.ofMul (mapUnit (s W) v) +
     n • Additive.ofMul (primeUnit (s W))) = n
-  rw [map_add, map_zsmul, order_lift, order_parameter, zero_add, zsmul_one]
+  rw [map_add, map_zsmul, order_lift, order_parameter, zero_add, zsmul_one] <;> simp
 
 /-- An actual overlap unit has zero order if and only if it extends
 as an actual unit across the rational point at infinity. -/

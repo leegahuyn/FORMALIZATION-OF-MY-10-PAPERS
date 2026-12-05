@@ -21,16 +21,27 @@ set_option backward.isDefEq.respectTransparency false
 variable (K : Type) [Field K]
 
 /-- The actual affine cusp defines a reduced finite-type variety. -/
-def cuspVar : Variety K :=
-  ⟨Over.mk (cuspToBase K), inferInstance,
-    inferInstanceAs (QuasiCompact (Spec.map (CommRingCat.ofHom (algebraMap K (CuspSubalgebra K))))),
-    inferInstanceAs (IsSeparated (Spec.map (CommRingCat.ofHom (algebraMap K (CuspSubalgebra K))))),
-    inferInstanceAs (AlgebraicGeometry.IsReduced (cusp K))⟩
+def cuspVar : Variety K := by
+  refine ⟨Over.mk (cuspToBase K), ?_, ?_, ?_, ?_⟩
+  · change LocallyOfFiniteType (cuspToBase K)
+    infer_instance
+  · exact inferInstanceAs (QuasiCompact (Spec.map
+      (CommRingCat.ofHom (algebraMap K (CuspSubalgebra K)))))
+  · exact inferInstanceAs (IsSeparated (Spec.map
+      (CommRingCat.ofHom (algebraMap K (CuspSubalgebra K)))))
+  · exact inferInstanceAs (AlgebraicGeometry.IsReduced (cusp K))
 
 /-- The closed rational origin is one base point. -/
-def pointVar : Variety K :=
-  ⟨Over.mk (𝟙 (Spec (CommRingCat.of K))), inferInstance, inferInstance, inferInstance,
-    inferInstanceAs (AlgebraicGeometry.IsReduced (Spec (CommRingCat.of K)))⟩
+def pointVar : Variety K := by
+  let X := Spec (CommRingCat.of K)
+  refine ⟨Over.mk (𝟙 X), ?_, ?_, ?_, ?_⟩
+  · change LocallyOfFiniteType (𝟙 X)
+    infer_instance
+  · change QuasiCompact (𝟙 X)
+    infer_instance
+  · change IsSeparated (𝟙 X)
+    infer_instance
+  · exact inferInstanceAs (AlgebraicGeometry.IsReduced (Spec (CommRingCat.of K)))
 
 /-- The actual puncture is the localization of the cusp at its square coordinate. -/
 def puncturedVar : Variety K := by
@@ -46,17 +57,24 @@ def puncturedVar : Variety K := by
   letI : LocallyOfFiniteType g := inferInstanceAs (LocallyOfFiniteType (cuspToBase K))
   letI : IsSeparated g := inferInstanceAs (IsSeparated (Spec.map
     (CommRingCat.ofHom (algebraMap K (CuspSubalgebra K)))))
-  exact ⟨Over.mk (f ≫ g), inferInstance, inferInstance, inferInstance,
-    inferInstanceAs (AlgebraicGeometry.IsReduced (punctured K))⟩
+  refine ⟨Over.mk (f ≫ g), ?_, ?_, ?_, ?_⟩
+  · change LocallyOfFiniteType (f ≫ g)
+    infer_instance
+  · change QuasiCompact (f ≫ g)
+    infer_instance
+  · change IsSeparated (f ≫ g)
+    infer_instance
+  · exact inferInstanceAs (AlgebraicGeometry.IsReduced (punctured K))
 
 private theorem origin_over : cuspOrigin K ≫ cuspToBase K = 𝟙 _ := by
   unfold cuspToBase
   rw [← Spec.map_comp, ← Spec.map_id]
   apply congrArg Spec.map
   apply CommRingCat.hom_ext
-  ext a
-  change Polynomial.constantCoeff (Polynomial.C a) = a
-  exact Polynomial.constantCoeff_C a
+  apply RingHom.ext
+  intro a
+  change (Polynomial.constantCoeff : Polynomial K →+* K) (Polynomial.C a) = a
+  simp
 
 private def originArrow : (pointVar K).val ⟶ (cuspVar K).val :=
   Over.homMk (cuspOrigin K) (origin_over K)
@@ -66,10 +84,13 @@ private def punctureArrow : (puncturedVar K).val ⟶ (cuspVar K).val :=
 
 private theorem ranges_complement :
     Set.range (puncturedToCusp K) = (Set.range (cuspOrigin K))ᶜ := by
-  change Set.range (PrimeSpectrum.comap
-    (algebraMap (CuspSubalgebra K) (Localization.Away (cuspSquare K)))) = _
-  rw [PrimeSpectrum.localization_away_comap_range,
-    ← AffineCuspSmoothLocus.smoothLocus_eq_basicOpen,
+  have hRange :
+      Set.range (puncturedToCusp K) = (↑(PrimeSpectrum.basicOpen (cuspSquare K)) : Set (cusp K)) := by
+    change Set.range (PrimeSpectrum.comap
+      (algebraMap (CuspSubalgebra K) (Localization.Away (cuspSquare K)))) =
+        ↑(PrimeSpectrum.basicOpen (cuspSquare K))
+    exact PrimeSpectrum.localization_away_comap_range (Localization.Away (cuspSquare K)) (cuspSquare K)
+  rw [hRange, ← AffineCuspSmoothLocus.smoothLocus_eq_basicOpen,
     AffineCuspSmoothPuncture.smoothLocus_eq_puncture]
   rfl
 

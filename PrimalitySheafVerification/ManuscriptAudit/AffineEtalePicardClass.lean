@@ -43,7 +43,8 @@ private theorem face02_eq_pull13 (z : B ⊗[R] B) :
   | tmul b c => rw [face02_tmul, pull13_tmul]
   | add u v hu hv => simp only [map_add, hu, hv]
 
-private theorem transition_isCocycle :
+/-- The transition unit of an actual affine representative satisfies the descent cocycle law. -/
+theorem transition_isCocycle :
     IsCocycle R B (transition R B ι x y hy) := by
   change face02 R B _ = face12 R B _ * face01 R B _
   rw [face02_eq_pull13, face01_eq_pull12]

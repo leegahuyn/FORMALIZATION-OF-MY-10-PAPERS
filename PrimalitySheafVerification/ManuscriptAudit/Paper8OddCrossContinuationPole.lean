@@ -28,8 +28,9 @@ theorem crossAbelShiftedZeta_analyticOnNhd_of_ordered_limit {L : ℂ}
   have hA := differentiableOn_boundaryLaplace crossLogarithmicStep crossLogarithmicStep_measurable hB
   have hp : Differentiable ℂ (fun w : ℂ => (2 : ℂ) ^ (-(w + 1))) := by
     simp_rw [Complex.cpow_def_of_ne_zero (by norm_num : (2 : ℂ) ≠ 0)]
-    exact Complex.differentiable_exp.comp (differentiable_const.mul
-      (differentiable_id.add differentiable_const).neg)
+    have hConst : Differentiable ℂ (fun _ : ℂ => Complex.log (2 : ℂ)) := by fun_prop
+    have hExponent : Differentiable ℂ (fun w : ℂ => -(w + 1)) := by fun_prop
+    exact Complex.differentiable_exp.comp (hConst.mul hExponent)
   have hOpen : IsOpen {w : ℂ | 0 < w.re} := isOpen_lt continuous_const Complex.continuous_re
   have hDiff : DifferentiableOn ℂ crossAbelShiftedZeta {w : ℂ | 0 < w.re} :=
     ((hp.mul differentiable_id).differentiableOn).mul hA
@@ -86,7 +87,7 @@ theorem radial_simple_pole_has_nonzero_residue {P : ℂ → ℂ} {c : ℂ}
   refine (hg.continuousAt.tendsto.comp (hRad.mono_right nhdsWithin_le_nhds)).congr' ?_
   filter_upwards [hRad.eventually hEq, (self_mem_nhdsWithin : ∀ᶠ ε : ℝ in 𝓝[>] 0, 0 < ε)] with ε he hε
   change P ((ε : ℂ) + c) = ((ε : ℂ) + c - c) ^ (-1 : ℤ) • g ((ε : ℂ) + c) at he
-  rw [he, add_sub_cancel_right, zpow_neg_one, smul_eq_mul, ← mul_assoc,
+  simp only [Function.comp_apply, he, add_sub_cancel_right, zpow_neg_one, smul_eq_mul, ← mul_assoc,
     mul_inv_cancel₀ (Complex.ofReal_ne_zero.mpr hε.ne'), one_mul]
 
 theorem no_ordered_cross_limit_of_continuation_simple_pole {P : ℂ → ℂ} {U : Set ℂ}

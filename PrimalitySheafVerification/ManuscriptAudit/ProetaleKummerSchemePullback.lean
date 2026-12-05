@@ -36,9 +36,10 @@ private def chartProjection : baseChange f ⋙ underlying X ⟶ underlying Y whe
 set_option maxHeartbeats 3800000 in
 /-- Maps of actual coordinate units via the projection from each base-changed chart. -/
 def unitsToDirectImage : unitSheaf Y ⟶ (directImage f A).obj (unitSheaf X) := by
-  let χ := Functor.whiskerRight (chartProjection f).op
-    (Scheme.Γ ⋙ ringUnits ⋙ AddCommGrpCat.uliftFunctor.{1})
-  exact ⟨χ⟩
+  refine ⟨?_⟩
+  let F := Scheme.Γ ⋙ ringUnits ⋙ AddCommGrpCat.uliftFunctor.{1}
+  change (underlying Y).op ⋙ F ⟶ (baseChange f ⋙ underlying X).op ⋙ F
+  exact Functor.whiskerRight (NatTrans.op (chartProjection f)) F
 
 /-- The native units inverse-image map is induced by pullback of ordinary units. -/
 def unitsPullback : (inverseImage f).obj (unitSheaf Y) ⟶ unitSheaf X :=

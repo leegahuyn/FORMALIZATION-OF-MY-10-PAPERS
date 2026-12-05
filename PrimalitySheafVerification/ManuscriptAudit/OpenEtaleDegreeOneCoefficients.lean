@@ -33,6 +33,7 @@ variable {F I G J : C (X := X)}
 variable (m : F ⟶ I) (n : G ⟶ J) [Mono m] [Mono n]
 variable (a : F ⟶ G) (b : I ⟶ J) (h : m ≫ b = a ≫ n)
 
+include h in
 private theorem square :
     (R j).map m ≫ (R j).map b = (R j).map a ≫ (R j).map n := by
   rw [← Functor.map_comp, h, Functor.map_comp]
@@ -49,6 +50,8 @@ private theorem cokernelIso_map :
   let c := cokernel.π ((R j).map m) ≫ u.inv
   have hc : c = (R j).map (cokernel.π m) := by
     have hp := congrArg (· ≫ u.inv) (PreservesCokernel.π_iso_hom (R j) m).symm
+    change cokernel.π ((R j).map m) ≫ u.inv =
+      ((R j).map (cokernel.π m) ≫ u.hom) ≫ u.inv at hp
     simpa only [c, Category.assoc, Iso.hom_inv_id, Category.comp_id] using hp
   letI : Epi c := inferInstanceAs (Epi (cokernel.π ((R j).map m) ≫ u.inv))
   apply (cancel_epi c).mp
@@ -92,6 +95,7 @@ private theorem cokernelSections_map (x : (cokernel m).obj.obj (op (T X))) :
 
 variable [Injective I] [Injective J]
 
+include h in
 /-- The actual derived pullback in degree one commutes with the literal
 map on coefficient cohomology. -/
 theorem pullbackHOne_coeff (c : Sheaf.H F 1) :

@@ -18,8 +18,6 @@ noncomputable section
 set_option backward.defeqAttrib.useBackward true
 set_option backward.isDefEq.respectTransparency false
 
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
-
 variable (A F : Type) [CommRing A] [IsDedekindDomain A] [Field F] [Algebra A F] [IsFractionRing A F]
 
 private abbrev Y := Spec (CommRingCat.of F)
@@ -45,7 +43,8 @@ private theorem nativeChartIso_fac :
   have hT : (tensorChartIso A F).inv ≫ pullback.snd (U A).hom (f A F) =
       Spec.map (CommRingCat.ofHom (algebraMap F (T A F))) := by
     unfold tensorChartIso
-    rw [Iso.trans_inv, Category.assoc, pullbackSymmetry_inv_comp_snd, pullbackSpecIso_inv_fst']
+    rw [Iso.trans_inv, Category.assoc, pullbackSymmetry_inv_comp_snd]
+    exact pullbackSpecIso_inv_fst' A F A
   rw [hT]
   change Spec.map (CommRingCat.ofHom (rid A F).toRingHom) ≫
     Spec.map (CommRingCat.ofHom (algebraMap F (T A F))) = _
@@ -86,13 +85,18 @@ private theorem terminalValue_tensor (x : genericUnitSectionGroup A A F) :
     (rid A F) ((Scheme.ΓSpecIso (CommRingCat.of (T A F))).hom.hom
       ((tensorChartIso A F).inv.appTop.hom x.toMul.val))
   rw [hu]
-  have h := Scheme.ΓSpecIso_naturality (CommRingCat.ofHom (rid A F).toRingHom)
-  change _ = _ at h
-  have hx := congrArg (fun φ : Γ(Spec (CommRingCat.of (T A F)), ⊤) ⟶ CommRingCat.of F =>
-    φ.hom ((tensorChartIso A F).inv.appTop.hom x.toMul.val)) h
-  change _ = _ at hx
-  simpa only [nativeEtaleIso, nativeChartIso, Iso.trans_inv, Scheme.Hom.comp_appTop,
-    CommRingCat.comp_apply] using hx
+  let m := CommRingCat.ofHom (rid A F).toRingHom
+  let y := (tensorChartIso A F).inv.appTop.hom x.toMul.val
+  have hNaturality : (Spec.map m).appTop ≫ (Scheme.ΓSpecIso (CommRingCat.of F)).hom =
+      (Scheme.ΓSpecIso (CommRingCat.of (T A F))).hom ≫ m :=
+    Scheme.ΓSpecIso_naturality m
+  change (Scheme.ΓSpecIso (CommRingCat.of F)).hom.hom
+      ((Spec.map m ≫ (tensorChartIso A F).inv).appTop.hom x.toMul.val) = _
+  rw [Scheme.Hom.comp_appTop]
+  exact congrArg (fun φ : Γ(Spec (CommRingCat.of (T A F)), ⊤) ⟶ CommRingCat.of F =>
+    φ.hom y) hNaturality
+
+attribute [local instance] Algebra.TensorProduct.rightAlgebra
 
 /-- On the actual terminal chart the native divisor map is the principal
 cycle of the genuine rational-section value. -/

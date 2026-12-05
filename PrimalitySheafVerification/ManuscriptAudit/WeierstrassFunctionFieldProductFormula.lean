@@ -48,7 +48,8 @@ theorem native_product_formula (f : F W) (hf : f ≠ 0) :
     intro hz
     apply hf
     rw [← h, hz, map_zero, zero_div]
-  rw [← h, valuation_functionField_ratio W a b ha hb, fractionalDegree_principal_ratio W a b ha hb,
+  have hb₀ : b ≠ 0 := mem_nonZeroDivisors_iff_ne_zero.mp hb
+  rw [← h, valuation_functionField_ratio W a b ha hb₀, fractionalDegree_principal_ratio W a b ha hb₀,
     log_exp]
   exact add_neg_cancel _
 

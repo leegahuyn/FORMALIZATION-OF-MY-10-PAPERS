@@ -129,7 +129,12 @@ theorem constantKernelIso_step (n : ℕ) :
     inferInstanceAs (Mono ((E X).functor.map (kernel.ι (p X (l ^ n)))))
   apply (cancel_mono (S X (l ^ n)).f).mp
   rw [Category.assoc, constantKernel_toUnits, Category.assoc, rootsStep_inclusion,
-    ← Category.assoc (constantKernelIso k l (n + 1)).hom, constantKernel_toUnits]
+    ← Category.assoc (constantKernelIso k l (n + 1)).hom]
+  have hUpper : (constantKernelIso k l (n + 1)).hom ≫ (S X (l ^ n * l)).f =
+      (E X).counitIso.inv.app ((constantSheaf (J X) C).obj (M K l (n + 1))) ≫
+        (E X).functor.map (rootLabel k l (n + 1)) := by
+    simpa only [pow_succ] using constantKernel_toUnits k l (n + 1)
+  rw [hUpper]
   let h := constantStep (X := X) (K := K) l n
   have hc := (E X).counitIso.inv.naturality h
   change h ≫ (E X).counitIso.inv.app _ = (E X).counitIso.inv.app _ ≫

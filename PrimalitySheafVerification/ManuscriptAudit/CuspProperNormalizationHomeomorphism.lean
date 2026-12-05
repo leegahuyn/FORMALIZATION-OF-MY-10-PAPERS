@@ -38,7 +38,9 @@ def chartCover : (projectiveCusp K).OpenCover where
   X := charts K
   f := chartMap K
   mem₀ := by
-    rw [Scheme.presieve₀_mem_precoverage_iff]
+    change Presieve.ofArrows (charts K) (chartMap K) ∈
+      Scheme.precoverage @IsOpenImmersion (projectiveCusp K)
+    apply (Scheme.ofArrows_mem_precoverage_iff @IsOpenImmersion).mpr
     refine ⟨?_, ?_⟩
     · intro x
       have hx : x ∈ Set.range (affineOpen K) ∪ Set.range (lineOpen K) :=

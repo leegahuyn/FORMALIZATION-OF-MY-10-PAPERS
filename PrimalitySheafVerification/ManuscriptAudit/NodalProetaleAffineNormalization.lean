@@ -12,7 +12,7 @@ small pro-étale site. Its finite étale swap cover separates its two branches. 
 
 namespace ManuscriptAudit.NodalProetaleAffineNormalization
 
-open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
+open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
 open NodalNormalizationFiber (affineLine affineNormalization)
 open NodalNormalizationSwapPullback (splitScheme toCover toLine)
 open NodalNormalizationDirectImageExact
@@ -44,8 +44,8 @@ private theorem branch_open (a : Bool) : IsOpenImmersion (branch K a) := by
     rw [branch_over_line K a]
     infer_instance
   have ht : t ≫ pullback.snd (f ≫ p) p = f := pullback.lift_snd _ _ _
-  rw [← ht]
-  infer_instance
+  change IsOpenImmersion f
+  exact ht ▸ (inferInstance : IsOpenImmersion (t ≫ pullback.snd (f ≫ p) p))
 
 private theorem cover_noetherian (h2 : (2 : K) ≠ 0) : NoetherianSpace (coverScheme K) := by
   letI : IsNoetherianRing (coordinates K) := NodalSwapCoverEtale.node_isNoetherian K

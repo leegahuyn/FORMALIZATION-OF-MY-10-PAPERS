@@ -9,13 +9,14 @@ import PrimalitySheafVerification.ManuscriptAudit.Paper8HighStripFubini
 namespace ManuscriptAudit.Paper8ModularCoreIntegral
 
 open MeasureTheory Set UpperHalfPlane MaassLaplacian
-open Paper8ModularCoreRectangle Paper8EtaPeterssonMass (translate)
+open Paper8ModularCoreRectangle
+open Paper8EtaPeterssonMass (translate)
 open scoped ENNReal NNReal MatrixGroups
 
 noncomputable section
 
 theorem measurable_modularCoreRectangle (T : ℝ) : MeasurableSet (modularCoreRectangle T) :=
-  (measurableSet_le UpperHalfPlane.continuous_re.measurable.abs measurable_const).inter
+  (measurableSet_le ((continuous_abs.comp UpperHalfPlane.continuous_re).measurable) measurable_const).inter
     ((measurableSet_le measurable_const UpperHalfPlane.continuous_im.measurable).inter
       (measurableSet_le UpperHalfPlane.continuous_im.measurable measurable_const))
 
@@ -34,6 +35,8 @@ theorem lintegral_modularCoreRectangle_le_two {D : ℍ → ℝ≥0∞}
   have hEmb : MeasurableEmbedding (fun z : ℍ => g • z) :=
     measurableEmbedding_const_smul (g : GL (Fin 2) ℝ)
   have hS : (∫⁻ z in S, D z) = ∫⁻ z in ModularGroup.fd, D z := by
+    change (∫⁻ z in (fun z : ℍ => g • z) '' ModularGroup.fd, D z) =
+      ∫⁻ z in ModularGroup.fd, D z
     simpa only [hD g] using (hP.setLIntegral_comp_emb hEmb D ModularGroup.fd).symm
   calc
     _ ≤ ∫⁻ z in ModularGroup.fd ∪ S, D z := lintegral_mono_set hSub
@@ -99,7 +102,8 @@ private theorem heightWeight_mul (z : ℍ) : heightWeight z * ENNReal.ofReal (z.
   have hW : heightWeight z = ENNReal.ofReal ((z.im ^ 2)⁻¹) := by
     rw [heightWeight, ← ENNReal.ofReal_coe_nnreal]
     congr 1
-    simp only [NNReal.coe_pow, NNReal.coe_div, NNReal.coe_one, NNReal.coe_mk, one_div, inv_pow]
+    simp only [NNReal.coe_pow, NNReal.coe_div, NNReal.coe_inv, NNReal.coe_one,
+      NNReal.coe_mk, one_div, inv_pow]
   rw [hW, ← ENNReal.ofReal_mul (inv_nonneg.mpr (sq_nonneg _)),
     inv_mul_cancel₀ (pow_ne_zero 2 z.im_ne_zero), ENNReal.ofReal_one]
 
@@ -121,7 +125,11 @@ theorem lintegral_euclideanCore_le_hyperbolic {D : ℍ → ℝ≥0∞} (hD : Mea
     rw [← hPush]
     apply setLIntegral_congr_fun hR
     intro z _
-    rw [ofComplex_apply_of_im_pos z.im_pos]
+    change D z = D (ofComplex (z : ℂ))
+    have hZ : ofComplex (z : ℂ) = z := by
+      apply UpperHalfPlane.ext
+      exact ofComplex_apply_of_im_pos z.im_pos
+    exact congrArg D hZ.symm
   have hPull := Complex.volume_preserving_equiv_real_prod.symm.setLIntegral_comp_preimage_emb
     e.measurableEmbedding (fun w => D (ofComplex w)) (((↑) : ℍ → ℂ) '' R)
   rw [show e ⁻¹' (((↑) : ℍ → ℂ) '' R) = euclideanCoreRectangle T from
@@ -131,12 +139,14 @@ theorem lintegral_euclideanCore_le_hyperbolic {D : ℍ → ℝ≥0∞} (hD : Mea
     rw [hComp, ← hPull]
     apply setLIntegral_congr_fun hSet
     intro p hp
-    rw [show ofComplex (e p) = coreCoordinatePoint p from coreCoordinate_eq hp.2.1]
+    change D (coreCoordinatePoint p) = D (ofComplex (e p))
+    exact congrArg D (coreCoordinate_eq hp.2.1).symm
   have hWeight : (∫⁻ z in R, D z ∂μ) =
       ∫⁻ z in R, ENNReal.ofReal (z.im ^ 2) * D z := by
     have hG : Measurable (fun z : ℍ => ENNReal.ofReal (z.im ^ 2) * D z) :=
       (ENNReal.measurable_ofReal.comp (UpperHalfPlane.continuous_im.pow 2).measurable).mul hD
-    rw [UpperHalfPlane.volume_def, setLIntegral_withDensity_eq_setLIntegral_mul μ heightWeight_measurable hG hR]
+    have hVol : (volume : Measure ℍ) = μ.withDensity heightWeight := UpperHalfPlane.volume_def
+    rw [hVol, setLIntegral_withDensity_eq_setLIntegral_mul μ heightWeight_measurable hG hR]
     apply setLIntegral_congr_fun hR
     intro z _
     change D z = heightWeight z * (ENNReal.ofReal (z.im ^ 2) * D z)
@@ -144,7 +154,9 @@ theorem lintegral_euclideanCore_le_hyperbolic {D : ℍ → ℝ≥0∞} (hD : Mea
   rw [hEucl, hWeight, ← lintegral_const_mul _ hD]
   apply setLIntegral_mono' hR
   intro z hz
-  exact mul_le_mul_right' (ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ z.im_pos.le hz.2.2 2)) _
+  have hHeight : ENNReal.ofReal (z.im ^ 2) ≤ ENNReal.ofReal (T ^ 2) :=
+    ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ z.im_pos.le hz.2.2 2)
+  exact mul_le_mul_left hHeight _
 
 end
 end ManuscriptAudit.Paper8ModularCoreIntegral

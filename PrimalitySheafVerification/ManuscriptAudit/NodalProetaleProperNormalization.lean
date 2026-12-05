@@ -42,7 +42,9 @@ private def cover : (projectiveNode K).OpenCover := by
     rcases hx with ⟨a, ha⟩ | ⟨b, hb⟩
     · exact ⟨false, a, ha⟩
     · exact ⟨true, b, hb⟩
-  · cases i <;> infer_instance
+  · cases i
+    · exact inferInstanceAs (IsOpenImmersion (chartOpen K))
+    · exact inferInstanceAs (IsOpenImmersion (affineOpen K))
 
 private abbrev A := AddCommGrpCat.{1}
 

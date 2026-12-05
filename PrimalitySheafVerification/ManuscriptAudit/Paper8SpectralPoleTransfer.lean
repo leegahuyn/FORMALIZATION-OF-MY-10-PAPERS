@@ -2,6 +2,7 @@ import Lean.Util.CollectAxioms
 import Mathlib.Analysis.Meromorphic.Order
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Real.Sqrt
 
 /-! Pull a spectral pole back through the manuscript's exact relation λ=(1-w²)/4. -/
@@ -73,6 +74,92 @@ theorem spectral_pole_preserved_by_analytic_factor_and_remainder {F A B : ℂ �
   rw [hEq]
   exact hPole.trans_le hB.meromorphicOrderAt_nonneg
 
+/-- The eigenvalue of the bounded graph resolvent at a given Maass Laplacian energy. -/
+def variationalMaassParameter (energy : ℂ) : ℂ := (energy + 17 / 16)⁻¹
+
+/-- The graph energy adds the covariant shift and the Hilbert-space norm term. -/
+def variationalMaassEnergy (μ : ℂ) : ℂ := μ⁻¹ - 17 / 16
+
+theorem variationalMaassParameter_energy (μ : ℂ) :
+    variationalMaassParameter (variationalMaassEnergy μ) = μ := by
+  have h : variationalMaassEnergy μ + 17 / 16 = μ⁻¹ := by
+    unfold variationalMaassEnergy
+    ring
+  unfold variationalMaassParameter
+  rw [h, inv_inv]
+
+/-- The scalar weak resolvent expressed in the Cauchy spectral parameter. -/
+def variationalCrossScalar (F : ℂ → ℂ) (pairing : ℂ) (μ : ℂ) : ℂ :=
+  μ ^ 2 * F μ + -(μ * pairing)
+
+theorem variationalCrossScalar_eigenvalue_term {μ ν : ℂ} (hμ : μ ≠ 0) (hν : μ - ν ≠ 0) :
+    ν / (1 - μ⁻¹ * ν) = μ ^ 2 / (μ - ν) - μ := by
+  have hDen : 1 - μ⁻¹ * ν = (μ - ν) / μ := by
+    field_simp [hμ] <;> ring
+  rw [hDen, div_div_eq_mul_div]
+  field_simp [hν] <;> ring
+
+theorem variationalCrossScalar_simple_pole {F : ℂ → ℂ} (pairing : ℂ) {μ : ℂ} (hμ : μ ≠ 0)
+    (hF : MeromorphicAt F μ) (hPole : meromorphicOrderAt F μ = (-1 : ℤ)) :
+    MeromorphicAt (variationalCrossScalar F pairing) μ ∧
+      meromorphicOrderAt (variationalCrossScalar F pairing) μ = (-1 : ℤ) := by
+  have hA : AnalyticAt ℂ (fun z : ℂ => z ^ 2) μ := by fun_prop
+  have hB : AnalyticAt ℂ (fun z : ℂ => -(z * pairing)) μ := by fun_prop
+  have hNeg : meromorphicOrderAt F μ < 0 := by
+    rw [hPole]
+    norm_num
+  obtain ⟨hM, hO⟩ := spectral_pole_preserved_by_analytic_factor_and_remainder
+    hF hNeg hA (pow_ne_zero 2 hμ) hB
+  exact ⟨hM, hO.trans hPole⟩
+
+/-- Transfer the graph resolvent pole to the actual Maass energy variable. -/
+theorem variationalCrossScalar_energy_simple_pole {F : ℂ → ℂ} (pairing : ℂ)
+    {μ : ℂ} (hμ : μ ≠ 0) (hF : MeromorphicAt F μ)
+    (hPole : meromorphicOrderAt F μ = (-1 : ℤ)) :
+    MeromorphicAt (variationalCrossScalar F pairing ∘ variationalMaassParameter)
+        (variationalMaassEnergy μ) ∧
+      meromorphicOrderAt (variationalCrossScalar F pairing ∘ variationalMaassParameter)
+        (variationalMaassEnergy μ) = (-1 : ℤ) := by
+  obtain ⟨hM, hO⟩ := variationalCrossScalar_simple_pole pairing hμ hF hPole
+  let energy := variationalMaassEnergy μ
+  have hDen : energy + 17 / 16 ≠ 0 := by
+    have hEq : energy + 17 / 16 = μ⁻¹ := by
+      unfold energy variationalMaassEnergy
+      ring
+    rw [hEq]
+    exact inv_ne_zero hμ
+  have hA : AnalyticAt ℂ variationalMaassParameter energy := by
+    unfold variationalMaassParameter
+    have hShift : AnalyticAt ℂ (fun t : ℂ => t + 17 / 16) energy := by fun_prop
+    exact hShift.inv hDen
+  have hD : deriv variationalMaassParameter energy ≠ 0 := by
+    have hShift : HasDerivAt (fun t : ℂ => t + 17 / 16) 1 energy :=
+      (hasDerivAt_id energy).add_const (17 / 16)
+    have hInv : HasDerivAt (fun z : ℂ => z⁻¹) (-((energy + 17 / 16) ^ 2)⁻¹)
+        (energy + 17 / 16) := hasDerivAt_inv hDen
+    have hDeriv := (hInv.comp energy hShift).deriv
+    rw [show deriv variationalMaassParameter energy = -((energy + 17 / 16) ^ 2)⁻¹ by
+      simpa only [variationalMaassParameter, Function.comp_apply, mul_one] using hDeriv]
+    exact neg_ne_zero.mpr (inv_ne_zero (pow_ne_zero 2 hDen))
+  change MeromorphicAt (variationalCrossScalar F pairing ∘ variationalMaassParameter) energy ∧
+    meromorphicOrderAt (variationalCrossScalar F pairing ∘ variationalMaassParameter) energy = _
+  have hParam : variationalMaassParameter energy = μ := variationalMaassParameter_energy μ
+  have hMP : MeromorphicAt (variationalCrossScalar F pairing) (variationalMaassParameter energy) := by
+    rwa [hParam]
+  refine ⟨hMP.comp_analyticAt hA, ?_⟩
+  rwa [meromorphicOrderAt_comp_of_deriv_ne_zero hA hD, hParam]
+
+theorem variationalCrossScalar_maass_pole {F : ℂ → ℂ} (pairing : ℂ) {μ w : ℂ}
+    (hμ : μ ≠ 0) (hF : MeromorphicAt F μ) (hPole : meromorphicOrderAt F μ = (-1 : ℤ))
+    (hEnergy : shiftedMaassEnergy w = variationalMaassEnergy μ) :
+    MeromorphicAt
+        ((variationalCrossScalar F pairing ∘ variationalMaassParameter) ∘ shiftedMaassEnergy) w ∧
+      meromorphicOrderAt
+        ((variationalCrossScalar F pairing ∘ variationalMaassParameter) ∘ shiftedMaassEnergy) w =
+        (if w = 0 then (-2 : ℤ) else -1) := by
+  obtain ⟨hM, hO⟩ := variationalCrossScalar_energy_simple_pole pairing hμ hF hPole
+  exact shiftedMaassEnergy_comp_simple_spectral_pole (by rwa [hEnergy]) (by rwa [hEnergy])
+
 theorem exists_shiftedMaassEnergy_of_real_above_eta_threshold {energy : ℝ} (hEnergy : (3 / 16 : ℝ) < energy) :
     ∃ w : ℂ, shiftedMaassEnergy w = (energy : ℂ) ∧ 0 ≤ w.re ∧ w.re < 1 / 2 := by
   by_cases h : energy ≤ 1 / 4
@@ -108,7 +195,12 @@ run_cmd do
   for name in [
       ``ManuscriptAudit.Paper8SpectralPoleTransfer.shiftedMaassEnergy_comp_simple_spectral_pole,
       ``ManuscriptAudit.Paper8SpectralPoleTransfer.spectral_pole_preserved_by_analytic_factor_and_remainder,
-      ``ManuscriptAudit.Paper8SpectralPoleTransfer.exists_shiftedMaassEnergy_of_real_above_eta_threshold] do
+      ``ManuscriptAudit.Paper8SpectralPoleTransfer.exists_shiftedMaassEnergy_of_real_above_eta_threshold,
+      ``ManuscriptAudit.Paper8SpectralPoleTransfer.variationalMaassParameter_energy,
+      ``ManuscriptAudit.Paper8SpectralPoleTransfer.variationalCrossScalar_eigenvalue_term,
+      ``ManuscriptAudit.Paper8SpectralPoleTransfer.variationalCrossScalar_simple_pole,
+      ``ManuscriptAudit.Paper8SpectralPoleTransfer.variationalCrossScalar_energy_simple_pole,
+      ``ManuscriptAudit.Paper8SpectralPoleTransfer.variationalCrossScalar_maass_pole] do
     let ax ← collectAxioms name
     let bad := ax.filter fun x => !allowed.contains x
     unless bad.isEmpty do

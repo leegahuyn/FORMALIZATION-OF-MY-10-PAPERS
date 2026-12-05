@@ -96,10 +96,11 @@ theorem lintegral_upperRectangle_le_euclidean {F : ℝ × ℝ → ℝ≥0∞} (h
   intro z hz
   change chartHeightWeight z * D z ≤ C * D z
   rw [chartHeightWeight_eq]
-  apply mul_le_mul_right'
-  apply ENNReal.ofReal_le_ofReal
   have hZ : B ≤ z.im := hBc.trans hz.2.1
-  simpa only [one_div] using one_div_le_one_div_of_le (sq_pos_of_pos hB) (pow_le_pow_left₀ hB.le hZ 2)
+  have hWeight : ENNReal.ofReal ((z.im ^ 2)⁻¹) ≤ C := by
+    apply ENNReal.ofReal_le_ofReal
+    simpa only [one_div] using one_div_le_one_div_of_le (sq_pos_of_pos hB) (pow_le_pow_left₀ hB.le hZ 2)
+  gcongr
 
 end
 end ManuscriptAudit.Paper8HyperbolicRectangleIntegral

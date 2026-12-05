@@ -99,7 +99,9 @@ private def cover : (projectiveCusp K).OpenCover.{0} where
       · exact ⟨false, h⟩
       · exact ⟨true, h⟩
     · intro i
-      cases i <;> infer_instance
+      cases i
+      · exact inferInstanceAs (IsOpenImmersion (affineOpen K))
+      · exact inferInstanceAs (IsOpenImmersion (lineOpen K))
 
 variable (m : ℕ) (hm : 2 ≤ m)
 

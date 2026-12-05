@@ -2,6 +2,7 @@ import Lean.Util.CollectAxioms
 import PrimalitySheafVerification.ManuscriptAudit.TerminalCohomologySectionHom
 import PrimalitySheafVerification.ManuscriptAudit.OpenEtaleSheafification
 import PrimalitySheafVerification.ManuscriptAudit.OpenEtaleHOneByRepresentatives
+import PrimalitySheafVerification.ManuscriptAudit.EtaleTwoOpenHOne
 
 /-! Genuine open restriction transports the actual constant-integer
 morphism that represents each literal global section. -/

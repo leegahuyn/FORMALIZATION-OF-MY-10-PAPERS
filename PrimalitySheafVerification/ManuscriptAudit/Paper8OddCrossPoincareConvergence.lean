@@ -2,6 +2,7 @@ import Lean.Util.CollectAxioms
 import Mathlib.Analysis.PSeries
 import Mathlib.Topology.Algebra.InfiniteSum.Real
 import PrimalitySheafVerification.ManuscriptAudit.Paper8OddCrossPoincareHeight
+import PrimalitySheafVerification.ManuscriptAudit.Paper8MaassPoincareSeed
 import PrimalitySheafVerification.ManuscriptAudit.Paper8EtaInverseWeightedVanishing
 import PrimalitySheafVerification.ManuscriptAudit.Paper8EtaCuspWidths
 
@@ -121,6 +122,17 @@ def oddCrossSeed (s : ℂ) (z : ℍ) (i : CrossIndex) : ℂ :=
   let w : ℍ := scaledCrossMatrix i.2.1 • translatePoint i.2.2 z
   (w.im : ℂ) ^ s * exponentialPhase ((oddInfinityFrequency : ℂ) * (w : ℂ))
 
+/-- Each row seed is the actual Maass recurrence seed in its transformed coordinates. -/
+theorem oddCrossSeed_eq_poincareSeed (s : ℂ) (z : ℍ) (i : CrossIndex) :
+    oddCrossSeed s z i =
+      let w : ℍ := scaledCrossMatrix i.2.1 • translatePoint i.2.2 z
+      Paper8MaassPoincareSeed.poincareSeed s oddInfinityFrequency w.re w.im := by
+  let w : ℍ := scaledCrossMatrix i.2.1 • translatePoint i.2.2 z
+  change (w.im : ℂ) ^ s * exponentialPhase ((oddInfinityFrequency : ℂ) * (w : ℂ)) =
+    Paper8MaassPoincareSeed.poincareSeed s oddInfinityFrequency w.re w.im
+  rw [Paper8MaassPoincareSeed.poincareSeed_eq_exponential,
+    MaassLaplacian.complexPoint, Complex.re_add_im]
+
 private theorem oddCrossSeed_norm_le (s : ℂ) (z : ℍ) (i : CrossIndex) :
     ‖oddCrossSeed s z i‖ ≤ (scaledCrossMatrix i.2.1 • translatePoint i.2.2 z : ℍ).im ^ s.re := by
   let w : ℍ := scaledCrossMatrix i.2.1 • translatePoint i.2.2 z
@@ -230,10 +242,12 @@ end ManuscriptAudit.Paper8OddCrossPoincareConvergence
 
 open Lean Elab Command in
 run_cmd do
-  let name := ``ManuscriptAudit.Paper8OddCrossPoincareConvergence.actualOddCrossSeries_summable
-  let ax ← collectAxioms name
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
-  let bad := ax.filter fun x => !allowed.contains x
-  unless bad.isEmpty do
-    throwError m!"{name} depends on unexpected axioms {bad}"
-  logInfo m!"{name} uses {ax}"
+  for name in [
+      ``ManuscriptAudit.Paper8OddCrossPoincareConvergence.actualOddCrossSeries_summable,
+      ``ManuscriptAudit.Paper8OddCrossPoincareConvergence.oddCrossSeed_eq_poincareSeed] do
+    let ax ← collectAxioms name
+    let bad := ax.filter fun x => !allowed.contains x
+    unless bad.isEmpty do
+      throwError m!"{name} depends on unexpected axioms {bad}"
+    logInfo m!"{name} uses {ax}"

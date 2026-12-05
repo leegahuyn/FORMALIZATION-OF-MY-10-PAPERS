@@ -60,7 +60,7 @@ private theorem evaluation_natural :
   · intro a
     change Φ W e (MvPolynomial.aeval (chartValues W) (MvPolynomial.C a)) =
       MvPolynomial.aeval (chartValues (W' W e)) (coefficientMap e.toRingHom (MvPolynomial.C a))
-    rw [coefficientMap_const, MvPolynomial.aeval_C, MvPolynomial.aeval_C, coordinate_constant]
+    rw [coefficientMap_const, MvPolynomial.aeval_C, MvPolynomial.aeval_C, coordinate_constant] <;> rfl
   · intro i
     change Φ W e (MvPolynomial.aeval (chartValues W) (MvPolynomial.X i)) =
       MvPolynomial.aeval (chartValues (W' W e)) (coefficientMap e.toRingHom (MvPolynomial.X i))

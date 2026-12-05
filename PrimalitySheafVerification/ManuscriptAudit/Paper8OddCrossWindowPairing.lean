@@ -51,7 +51,7 @@ theorem exists_nonzero_crossHeightTestPairing :
     change 0 < (z * ((Real.exp (-t) : ℂ) * firstCrossCutoffCoefficient q t)).re
     rw [mul_left_comm z, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
     exact mul_pos (Real.exp_pos _) hFirst
-  have hR₊ : 0 ≤ᵐ[(volume : Measure ℝ).restrict W] R := by
+  have hRnonneg : 0 ≤ᵐ[(volume : Measure ℝ).restrict W] R := by
     filter_upwards [ae_restrict_mem (show MeasurableSet W from measurableSet_Ioo)] with t ht
     exact (hPos t ht).le
   have hSupport : Function.support R ∩ W = W :=
@@ -61,7 +61,7 @@ theorem exists_nonzero_crossHeightTestPairing :
     rw [Real.volume_Ioo, ENNReal.ofReal_pos]
     linarith
   have hRealIntegral : 0 < ∫ t in W, R t :=
-    (setIntegral_pos_iff_support_of_nonneg_ae hR₊ hR).mpr (by rwa [hSupport])
+    (setIntegral_pos_iff_support_of_nonneg_ae hRnonneg hR).mpr (by rwa [hSupport])
   have hNative : (∫ t in W, G t) = crossHeightTestPairing q T := by
     unfold crossHeightTestPairing
     apply setIntegral_congr_fun measurableSet_Ioo

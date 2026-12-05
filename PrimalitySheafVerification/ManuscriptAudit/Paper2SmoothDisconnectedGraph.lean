@@ -25,19 +25,26 @@ abbrev twoLines : Scheme := line K ⨿ line K
 def structureMap : twoLines K ⟶ Spec (CommRingCat.of K) :=
   coprod.desc (lineMap K) (lineMap K)
 
-theorem structureMap_smooth : Smooth (structureMap K) := by
-  letI : HasRingHomProperty (@Smooth.{0}) RingHom.Smooth := inferInstance
-  letI : IsZariskiLocalAtSource (@Smooth.{0}) := inferInstance
-  apply IsZariskiLocalAtSource.of_openCover (P := @Smooth.{0})
-    (coprodOpenCover.{0} (line K) (line K))
-  intro j
-  rcases j with j | j
-  · change Smooth (coprod.inl ≫ structureMap K)
-    rw [structureMap, coprod.inl_desc]
-    exact line_smooth K
-  · change Smooth (coprod.inr ≫ structureMap K)
-    rw [structureMap, coprod.inr_desc]
-    exact line_smooth K
+/-- A disjoint union of two affine lines is smooth over the base ring. -/
+theorem coprodLine_smooth (R : Type) [CommRing R] :
+    Smooth (coprod.desc (lineMap R) (lineMap R)) := by
+  let A := Spec (CommRingCat.of (Polynomial R))
+  let 𝒰 := coprodOpenCover.{0} A A
+  letI : ∀ i, IsAffine (𝒰.X i) := by
+    rintro (i | i) <;> exact inferInstanceAs (IsAffine A)
+  refine HasRingHomProperty.of_source_openCover
+    (@Smooth.{0}) (coprod.desc (lineMap R) (lineMap R)) 𝒰 ?_
+  intro i
+  have hi : Smooth (𝒰.f i ≫ coprod.desc (lineMap R) (lineMap R)) := by
+    rcases i with i | i
+    · change Smooth (coprod.inl ≫ coprod.desc (lineMap R) (lineMap R))
+      simpa only [coprod.inl_desc] using line_smooth R
+    · change Smooth (coprod.inr ≫ coprod.desc (lineMap R) (lineMap R))
+      simpa only [coprod.inr_desc] using line_smooth R
+  exact HasRingHomProperty.appTop (@Smooth.{0}) _ hi
+
+theorem structureMap_smooth : Smooth (structureMap K) :=
+  coprodLine_smooth K
 
 abbrev inclusion (a : Bool) : line K ⟶ twoLines K :=
   if a then coprod.inr else coprod.inl

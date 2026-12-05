@@ -38,6 +38,14 @@ def toFraction : L K →ₐ[B K] F K :=
   IsLocalization.Away.liftAlgHom (Polynomial.X : B K) (f := Algebra.ofId (B K) (F K))
     (isUnit_iff_ne_zero.mpr (fraction_X_ne_zero K))
 
+private def toCuspFraction : L K →ₐ[A K] F K where
+  __ := (toFraction K).toRingHom
+  commutes' a := by
+    change toFraction K (algebraMap (B K) (L K) (algebraMap (A K) (B K) a)) =
+      algebraMap (A K) (F K) a
+    rw [AlgHom.commutes]
+    exact (IsScalarTower.algebraMap_apply (A K) (B K) (F K) a).symm
+
 theorem toFraction_injective : Function.Injective (toFraction K) := by
   apply IsLocalization.injective_of_map_algebraMap_zero (M := Submonoid.powers (Polynomial.X : B K))
     (L K) (toFraction K).toRingHom
@@ -71,14 +79,14 @@ private theorem polynomial_is_integral_closure :
 def polynomialEquiv : B K ≃ₐ[A K] integralClosure (A K) (L K) := by
   let f : B K →ₐ[A K] integralClosure (A K) (L K) :=
     (polynomialToLaurent K).codRestrict (integralClosure (A K) (L K))
-      (fun b ↦ (mem_integralClosure_iff).mpr (polynomial_isIntegral K b))
+      (fun b ↦ (mem_integralClosure_iff (A K) (L K)).mpr (polynomial_isIntegral K b))
   refine AlgEquiv.ofBijective f ⟨?_, ?_⟩
   · intro a b h
     exact Polynomial.toLaurent_injective (congrArg Subtype.val h)
   · intro x
     letI := polynomial_is_integral_closure K
     have h : IsIntegral (A K) (toFraction K x.val) :=
-      (show IsIntegral (A K) x.val from x.property).map ((toFraction K).restrictScalars (A K))
+      (show IsIntegral (A K) x.val from x.property).map (toCuspFraction K)
     obtain ⟨b, hb⟩ := (IsIntegralClosure.isIntegral_iff (A := B K)).mp h
     refine ⟨b, Subtype.ext ((toFraction_injective K) ?_)⟩
     change toFraction K (algebraMap (B K) (L K) b) = toFraction K x.val

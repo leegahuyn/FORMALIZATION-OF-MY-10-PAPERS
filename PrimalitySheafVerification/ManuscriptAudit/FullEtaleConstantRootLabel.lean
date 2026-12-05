@@ -20,7 +20,8 @@ set_option backward.isDefEq.respectTransparency false
 private abbrev A := AddCommGrpCat.{0}
 private abbrev G (X : Scheme.{0}) := fullCoordinateUnitSheaf X
 private abbrev C (X : Scheme.{0}) := constantSheaf X.smallEtaleTopology A
-private abbrev P (X : Scheme.{0}) := Functor.const X.Etaleᵒᵖ
+private abbrev P (X : Scheme.{0}) : A ⥤ (X.Etaleᵒᵖ ⥤ A) :=
+  Functor.const X.Etaleᵒᵖ
 private abbrev s (X : Scheme.{0}) := sheafificationAdjunction X.smallEtaleTopology A
 
 variable {U X : Scheme.{0}} (j : U ⟶ X) [IsOpenImmersion j]

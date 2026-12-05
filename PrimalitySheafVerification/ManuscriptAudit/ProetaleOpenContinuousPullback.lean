@@ -41,6 +41,15 @@ def ambient {S T : Scheme.{0}} (l : S ⟶ T) [IsOpenImmersion l] :
     (extensionByZero l A).obj (functions M S) ⟶ functions M T :=
   ((abelianExtensionByZeroAdjunction l).homEquiv _ _).symm (restrictionFunctionsIso l M).inv
 
+private theorem restrictionFunctionsIso_inv_app {S T : Scheme.{0}} (l : S ⟶ T)
+    [IsOpenImmersion l] (W : S.ProEtᵒᵖ) :
+    (restrictionFunctionsIso l M).inv.hom.app W = 𝟙 ((functions M S).obj.obj W) := by
+  let G := sheafToPresheaf (Scheme.ProEt.topology S) A
+  change (G.map (restrictionFunctionsIso l M).inv).app W = _
+  rw [restrictionFunctionsIso, Functor.preimageIso_inv]
+  change (G.map (G.preimage _)).app W = _
+  rw [G.map_preimage] <;> rfl
+
 set_option maxHeartbeats 6000000 in
 private theorem diagonal_restrict :
     (restrictionFunctionsIso j M).inv ≫ (restriction j A).map (diagonal M f) ≫
@@ -57,9 +66,12 @@ private theorem diagonal_restrict :
   change (show C(↥(pullback W.unop.hom g : Scheme.{0}), M) from
     (((B f g i j H).hom.app (functions M X)).hom.app W
       (((restriction j A).map (diagonal M f)).hom.app W
-        ((restrictionFunctionsIso j M).inv.hom.app W a))).down) t = _
+        ((restrictionFunctionsIso j M).inv.hom.app W a))).down) t =
+    (show C(↥(pullback W.unop.hom g : Scheme.{0}), M) from
+      ((restrictionFunctionsIso i M).inv.hom.app (op ((baseChange g).obj W.unop))
+        ((diagonal M g).hom.app W a)).down) t
   have h := directImageRestrictionIso_hom_app_app H (functions M X) W.unop
-  rw [h]
+  rw [h, restrictionFunctionsIso_inv_app, restrictionFunctionsIso_inv_app]
   change (show C(↥W.unop.left, M) from a.down)
       ((((reindexIso H).hom.app W.unop).left ≫ pullback.fst (W.unop.hom ≫ j) f) t) =
     (show C(↥W.unop.left, M) from a.down) (pullback.fst W.unop.hom g t)
@@ -116,7 +128,12 @@ theorem ambient_commutes :
         _ = v ≫ ((Q.map u ≫ Q.map ((restriction i A).map z)) ≫
             (e.inv.app (functions M X) ≫ e.hom.app (functions M X))) := by
           simp only [Category.assoc]
-        _ = v ≫ Q.map h := by rw [he, Category.comp_id, ← Q.map_comp, hu]
+        _ = v ≫ Q.map h := by
+          have hq : Q.map u ≫ Q.map ((restriction i A).map z) = Q.map h := by
+            rw [← Q.map_comp, hu]
+          rw [he]
+          exact (congrArg (fun m => v ≫ m) (Category.comp_id _)).trans
+            (congrArg (fun m => v ≫ m) hq)
     _ = _ := (diagonal_restrict f g i j H M).symm.trans (Category.assoc _ _ _).symm
 
 /-- Pullback on actual continuous compact-support cohomology. -/

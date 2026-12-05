@@ -16,6 +16,8 @@ noncomputable section
 
 private abbrev C := ModuleCat.{0} ℤ
 
+local instance : HasFiniteBiproducts C := HasFiniteBiproducts.of_hasFiniteProducts
+
 /-- This is precisely the genuine CRT decomposition at the product of
 the integral factor powers. -/
 def torOneProductIso {ι : Type} [Fintype ι] (f : ι → ℕ)
@@ -32,7 +34,10 @@ def torOneProductIso {ι : Type} [Fintype ι] (f : ι → ℕ)
 
 private def residueLinear (m : ℕ) : (ℤ ⧸ ideal m) ≃ₗ[ℤ] ZMod m where
   __ := (Int.quotientSpanNatEquivZMod m).toAddEquiv
-  map_smul' a x := map_zsmul _ _ _
+  map_smul' a x := by
+    let e := (Int.quotientSpanNatEquivZMod m).toAddEquiv
+    change e (a • x) = a • e x
+    exact map_zsmul e x a
 
 /-- In the coprime regime the actual tensor-derived Tor₁ object is zero.
 The scalar action on the concrete coefficient module is a unit. -/

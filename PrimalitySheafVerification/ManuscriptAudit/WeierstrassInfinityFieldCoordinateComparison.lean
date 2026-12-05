@@ -10,7 +10,7 @@ namespace ManuscriptAudit.WeierstrassInfinityFieldCoordinateComparison
 open WeierstrassInfinityFunctionField WeierstrassInfinityAdicOrder
 open WeierstrassInfinityChartAlgebra WeierstrassInfinityChartCoordinates
 open WeierstrassInfinityChartOverlap WeierstrassInfinityPoleCoordinates
-open WeierstrassInfinityPuncture
+open WeierstrassInfinityPuncture WeierstrassInfinityOpenCover
 
 noncomputable section
 
@@ -99,7 +99,8 @@ private theorem maps_constant (a : K) :
 point equals the homomorphism used to compute the genuine infinity valuation. -/
 theorem functionFieldEquiv_toRingHom_eq :
     (e W).toRingHom = f W := by
-  apply IsFractionRing.ringHom_ext (A := W.CoordinateRing)
+  refine IsFractionRing.ringHom_ext (A := W.CoordinateRing) (K := F W) (L := G W)
+    (f1 := (e W).toRingHom) (f2 := f W) ?_
   intro a
   have h : (e W).toRingHom.comp (j W) = (f W).comp (j W) := by
     apply AdjoinRoot.ringHom_ext

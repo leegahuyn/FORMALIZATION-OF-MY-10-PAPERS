@@ -59,7 +59,9 @@ theorem comparison_bijective
   have hi : Function.Injective ((nativePresheaf I).map (j f n).inv.op) :=
     (AddCommGrpCat.mono_iff_injective _).mp inferInstance
   let V := NativeAffineUnderRingRawSections.chart (degree f n)
-  have hV := h V (show IsAffine V.left from inferInstance)
+  have hV := h V (by
+    change IsAffine (Spec (degree f n).right)
+    infer_instance)
   change Function.Bijective (⇑((nativePresheaf I).map (j f n).inv.op) ∘
     ⇑((toNative (X (A := A)) I).app (op V)))
   exact Function.Bijective.comp ⟨hi, hs⟩ hV

@@ -18,8 +18,6 @@ noncomputable section
 set_option backward.defeqAttrib.useBackward true
 set_option backward.isDefEq.respectTransparency false
 
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
-
 variable (A B F : Type) [CommRing A] [IsDedekindDomain A] [CommRing B] [IsDomain B]
   [Field F] [Algebra A F] [IsFractionRing A F] [Algebra A B] [Algebra.Etale A B]
 variable (h : Function.Bijective (algebraMap A B))
@@ -32,26 +30,20 @@ private abbrev T := F ⊗[A] B
 
 def baseEquiv : A ≃ₐ[A] B := AlgEquiv.ofBijective (Algebra.ofId A B) h
 
-private def unitor : T A B F ≃ₐ[A] F :=
-  (Algebra.TensorProduct.congr (AlgEquiv.refl : F ≃ₐ[A] F) (baseEquiv A B h).symm).trans
-    (Algebra.TensorProduct.rid A A F)
+private def unitor : T A B F ≃+* F :=
+  (Algebra.TensorProduct.congr (AlgEquiv.refl : F ≃ₐ[F] F) (baseEquiv A B h).symm).toRingEquiv.trans
+    (Algebra.TensorProduct.rid A F F).toRingEquiv
 
 private theorem unitor_left (s : F) :
     unitor A B F h (algebraMap F (T A B F) s) = s := by
-  change unitor A B F h (s ⊗ₜ[A] (1 : B)) = s
-  simp [unitor, Algebra.TensorProduct.rid_tmul]
-
-private theorem unitor_right (s : B) :
-    unitor A B F h (algebraMap B (T A B F) s) =
-      algebraMap A F ((baseEquiv A B h).symm s) := by
-  change unitor A B F h ((1 : F) ⊗ₜ[A] s) = _
-  simp [unitor, Algebra.TensorProduct.rid_tmul, Algebra.algebraMap_eq_smul_one]
+  change (baseEquiv A B h).symm (1 : B) • s = s
+  rw [map_one, one_smul]
 
 private def tensorChartIso : (W A B F).left ≅ Spec (CommRingCat.of (T A B F)) :=
   pullbackSymmetry _ _ ≪≫ pullbackSpecIso A F B
 
 private def tensorUnitorSpec : Y F ≅ Spec (CommRingCat.of (T A B F)) :=
-  Scheme.Spec.mapIso (unitor A B F h).toRingEquiv.toCommRingCatIso.op
+  Scheme.Spec.mapIso (unitor A B F h).toCommRingCatIso.op
 
 private def nativeChartIso : (W A B F).left ≅ Y F :=
   tensorChartIso A B F ≪≫ (tensorUnitorSpec A B F h).symm
@@ -63,7 +55,8 @@ private theorem nativeChartIso_fac :
   have hT : (tensorChartIso A B F).inv ≫ pullback.snd (U A B).hom (f A F) =
       Spec.map (CommRingCat.ofHom (algebraMap F (T A B F))) := by
     unfold tensorChartIso
-    rw [Iso.trans_inv, Category.assoc, pullbackSymmetry_inv_comp_snd, pullbackSpecIso_inv_fst']
+    rw [Iso.trans_inv, Category.assoc, pullbackSymmetry_inv_comp_snd]
+    exact pullbackSpecIso_inv_fst' A F B
   rw [hT]
   change Spec.map (CommRingCat.ofHom (unitor A B F h).toRingHom) ≫
     Spec.map (CommRingCat.ofHom (algebraMap F (T A B F))) = _
@@ -114,6 +107,14 @@ private theorem terminalValue_tensor (x : genericUnitSectionGroup A B F) :
   rw [Scheme.Hom.comp_appTop]
   exact congrArg (fun φ : Γ(Spec (CommRingCat.of (T A B F)), ⊤) ⟶ CommRingCat.of F =>
     φ.hom y) hNaturality
+
+attribute [local instance] Algebra.TensorProduct.rightAlgebra
+
+private theorem unitor_right (s : B) :
+    unitor A B F h (algebraMap B (T A B F) s) =
+      algebraMap A F ((baseEquiv A B h).symm s) := by
+  change (baseEquiv A B h).symm s • (1 : F) = _
+  exact (Algebra.algebraMap_eq_smul_one _).symm
 
 /-- On the actual terminal chart the native divisor map is the principal
 cycle of the genuine rational-section value. -/

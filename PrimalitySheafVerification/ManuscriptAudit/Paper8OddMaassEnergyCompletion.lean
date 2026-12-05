@@ -53,8 +53,10 @@ private theorem oddCoreIntoHilbert_range_dense :
     · rintro ⟨f, rfl⟩
       exact ⟨oddCoreIntoHilbert f, ⟨f, rfl⟩, rfl⟩
   intro y
-  rw [Topology.IsInducing.subtypeVal.closure_eq_preimage_closure_image, hImage]
-  exact y.property
+  rw [Topology.IsInducing.subtypeVal.closure_eq_preimage_closure_image]
+  change (y : OddMaassL2) ∈ closure (((↑) : OddMaassHilbertSpace → OddMaassL2) ''
+    (Set.range oddCoreIntoHilbert))
+  exact closure_mono hImage.ge y.property
 
 theorem oddMaassEnergyInclusion_dense :
     oddMaassEnergyInclusion.range.topologicalClosure = ⊤ := by
@@ -67,14 +69,19 @@ theorem oddMaassEnergyInclusion_dense :
   intro u _
   exact closure_mono hSubset (oddCoreIntoHilbert_range_dense u)
 
+set_option maxHeartbeats 1200000 in
 def oddMaassVariationalResolvent : OddMaassHilbertSpace →L[ℂ] OddMaassHilbertSpace :=
-  energyFormResolvent oddMaassEnergyInclusion
+  energyFormResolvent (H := ↥oddMaassHilbertSubmodule) (V := OddMaassEnergySpace) oddMaassEnergyInclusion
 
+set_option maxHeartbeats 1200000 in
 theorem oddMaassVariationalResolvent_symmetric : oddMaassVariationalResolvent.IsSymmetric :=
-  energyFormResolvent_symmetric oddMaassEnergyInclusion
+  energyFormResolvent_symmetric (H := ↥oddMaassHilbertSubmodule) (V := OddMaassEnergySpace)
+    oddMaassEnergyInclusion
 
+set_option maxHeartbeats 1200000 in
 theorem oddMaassVariationalResolvent_injective : Function.Injective oddMaassVariationalResolvent :=
-  energyFormResolvent_injective oddMaassEnergyInclusion oddMaassEnergyInclusion_dense
+  energyFormResolvent_injective (H := ↥oddMaassHilbertSubmodule) (V := OddMaassEnergySpace)
+    oddMaassEnergyInclusion oddMaassEnergyInclusion_dense
 
 end
 end ManuscriptAudit.Paper8OddMaassEnergyCompletion

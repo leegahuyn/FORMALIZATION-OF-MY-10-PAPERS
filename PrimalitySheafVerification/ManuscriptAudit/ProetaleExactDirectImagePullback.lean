@@ -50,7 +50,7 @@ theorem pullback_eq {V : C Y} {W : C X} (a : V ⟶ (directImage f A.{u}).obj W)
 the actual native pullback is bijective in every degree. -/
 theorem pullback_bijective {V : C Y} {W : C X} (a : V ⟶ (directImage f A.{u}).obj W)
     [IsIso a] (n : ℕ) : Function.Bijective (mapOfDirectImage f a n) := by
-  let H := Sheaf.functorH (Scheme.ProEt.topology Y) n
+  let H : C Y ⥤ AddCommGrpCat.{u + 1} := Sheaf.functorH (Scheme.ProEt.topology Y) n
   let e : Sheaf.H V n ≃+ Sheaf.H ((directImage f A.{u}).obj W) n :=
     (H.mapIso (asIso a)).addCommGroupIsoToAddEquiv
   let E := e.trans (cohomologyEquiv f W n)
