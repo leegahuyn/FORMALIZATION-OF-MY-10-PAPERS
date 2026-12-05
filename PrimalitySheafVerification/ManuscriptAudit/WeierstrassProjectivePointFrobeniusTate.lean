@@ -83,7 +83,10 @@ theorem unitTateToPoint_intertwines :
 
 /-- The characteristic polynomial on actual projective unit Tate H¹
 is the true point-Tate characteristic polynomial. -/
-theorem projectiveUnitAction_charpoly (b : Basis (Fin 2) ℤ_[l] (Tate l (V K W).Point)) :
+theorem projectiveUnitAction_charpoly (b : Basis (Fin 2) ℤ_[l] (Tate l (V K W).Point))
+    [Module.Free ℤ_[l] (Tate l (H K W))] [Module.Finite ℤ_[l] (Tate l (H K W))]
+    [Module.Free ℤ_[l] (Tate l (V K W).Point)]
+    [Module.Finite ℤ_[l] (Tate l (V K W).Point)] :
     (projectiveUnitAction k K W l).charpoly = (pointAction k K W l).charpoly := by
   let a := b.map (unitTateEquiv (V K W) l).symm
   exact CharpolyInjectiveIntertwiner.charpoly_eq a b _ _ (unitTateToPoint K W l)

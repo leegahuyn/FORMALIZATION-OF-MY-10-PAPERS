@@ -21,6 +21,7 @@ universe u v
 variable {Y X : Scheme.{u}} (j : Y ⟶ X) [WeaklyEtale j] [QuasiCompact j]
 variable (hj : Function.Surjective j)
 
+include hj in
 private theorem pullback_surjective (U : X.ProEt) :
     Function.Surjective (pullback.fst U.hom j) := by
   intro x
@@ -42,7 +43,8 @@ private theorem singleton_cover (U : X.ProEt) :
   apply ProetaleFiniteQuasiCompactCover.covering
   · intro _
     change QuasiCompact (pullback.fst U.hom j)
-    exact MorphismProperty.pullback_fst _ _ inferInstance
+    exact AlgebraicGeometry.quasiCompact_isStableUnderBaseChange.of_isPullback
+      (IsPullback.of_hasPullback U.hom j).flip (show QuasiCompact j from inferInstance)
   · intro x
     obtain ⟨z, hz⟩ := pullback_surjective j hj U x
     exact ⟨⟨⟩, z, hz⟩

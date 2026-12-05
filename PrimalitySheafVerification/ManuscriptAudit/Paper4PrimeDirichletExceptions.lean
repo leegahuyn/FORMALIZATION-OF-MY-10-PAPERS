@@ -31,7 +31,7 @@ private theorem inside_summable (s : ℝ) : Summable (inside a E s) := by
   exact hn (by simp [inside, h])
 
 private theorem inside_sum (s : ℝ) :
-    (∑' n, inside a E s n) = finiteWeight (E.filter (fun n ↦ n.Prime ∧ (n : ZMod q) = a)) s := by
+    (∑' n, inside a E s n) = finiteWeight (E.filter (fun n : ℕ ↦ n.Prime ∧ (n : ZMod q) = a)) s := by
   rw [tsum_eq_sum (s := E) (by intro n hn; simp [inside, hn])]
   unfold finiteWeight
   rw [Finset.sum_filter]
@@ -43,7 +43,7 @@ private theorem inside_sum (s : ℝ) :
 
 theorem afterExceptionsSeries_eq_sub {s : ℝ} (hs : 1 < s) :
     afterExceptionsSeries a E s = primeDirichletSeries a s -
-      finiteWeight (E.filter (fun n ↦ n.Prime ∧ (n : ZMod q) = a)) s := by
+      finiteWeight (E.filter (fun n : ℕ ↦ n.Prime ∧ (n : ZMod q) = a)) s := by
   calc
     _ = ∑' n, term a s n - inside a E s n := by
       unfold afterExceptionsSeries
@@ -77,8 +77,11 @@ theorem reduced_progression_density (r : ℕ) (hr : r.Coprime q) :
   intro n
   by_cases hn : n ∈ E
   · simp [hn]
-  · simp [hn, term, countCoeff, ZMod.natCast_eq_natCast_iff,
-      div_eq_mul_inv, Real.rpow_neg (Nat.cast_nonneg n), ite_mul]
+  · have hCast : ((n : ZMod q) = (r : ZMod q)) ↔ n ≡ r [MOD q] :=
+      ZMod.natCast_eq_natCast_iff n r q
+    by_cases hp : n.Prime ∧ n ≡ r [MOD q]
+    · simp [hn, term, countCoeff, hCast, hp, one_div, Real.rpow_neg (Nat.cast_nonneg n)]
+    · simp [hn, term, countCoeff, hCast, hp]
 
 end
 end ManuscriptAudit.Paper4PrimeDirichletExceptions

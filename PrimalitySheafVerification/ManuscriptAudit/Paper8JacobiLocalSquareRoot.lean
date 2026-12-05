@@ -31,26 +31,29 @@ private theorem local_odd {p r : ℕ} [Fact p.Prime] (hp : p ≠ 2) (hr : 0 < r)
     rw [show p ^ r * (p * p ^ r) = p * (p ^ r * p ^ r) by ring,
       Nat.cast_mul, Nat.cast_mul, Real.sqrt_mul (Nat.cast_nonneg p), ← pow_two, Real.sqrt_sq (Nat.cast_nonneg _)]
     ring
-  rw [hS, ← mul_assoc]
-  exact h
+  calc
+    _ ≤ 2 * ((p ^ r : ℕ) : ℝ) * Real.sqrt (p : ℝ) := h
+    _ = 2 * Real.sqrt ((p ^ r * (p * p ^ r) : ℕ) : ℝ) := by
+      rw [hS, mul_assoc]
 
 private theorem local_prime_power {p n : ℕ} [Fact p.Prime] (hp : p ≠ 2) (hn : 0 < n) :
     LocalSquareRootBound (p ^ n) := by
   by_cases h1 : n = 1
   · subst n
-    simpa only [pow_one] using (show LocalSquareRootBound p from fun a ha => norm_jacobi_sum_prime hp a ha)
+    have hP : LocalSquareRootBound p := by
+      intro _ a ha
+      exact norm_jacobi_sum_prime hp a ha
+    exact Eq.mpr (congrArg LocalSquareRootBound (pow_one p)) hP
   let r := n / 2
   have hr : 0 < r := by dsimp only [r]; omega
   by_cases hE : n % 2 = 0
   · have he : n = r + r := by dsimp only [r]; omega
     have hN : p ^ n = p ^ r * p ^ r := by rw [← pow_add, ← he]
-    rw [hN]
-    exact local_even (p := p) hp hr
+    exact Eq.mpr (congrArg LocalSquareRootBound hN) (local_even (p := p) hp hr)
   · have he : n = r + (1 + r) := by dsimp only [r]; omega
     have hN : p ^ n = p ^ r * (p * p ^ r) := by
       rw [he, pow_add, pow_add, pow_one]
-    rw [hN]
-    exact local_odd (p := p) hp hr
+    exact Eq.mpr (congrArg LocalSquareRootBound hN) (local_odd (p := p) hp hr)
 
 theorem norm_jacobi_sum_prime_power {p n : ℕ} [Fact p.Prime] [NeZero (p ^ n)]
     (hp : p ≠ 2) (hn : 0 < n) (a : ZMod (p ^ n)) (ha : IsUnit a) :

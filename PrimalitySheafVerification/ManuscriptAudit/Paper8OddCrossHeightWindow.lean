@@ -14,6 +14,7 @@ open scoped Topology
 
 noncomputable section
 
+set_option maxHeartbeats 1800000 in
 theorem exists_cross_cutoff_logHeight_window :
     ∃ q ε : ℝ, ∃ z : ℂ, 1 / 16 < q ∧ q < 1 / 4 ∧ 0 < ε ∧ z ≠ 0 ∧
       ∀ t : ℝ, |t| < ε →
@@ -91,7 +92,9 @@ theorem exists_cross_cutoff_logHeight_window :
       rw [Metric.mem_ball, Prod.dist_eq]
       exact max_lt (by simpa only [Real.dist_eq, sub_zero] using htδ)
         (by simpa only [Real.dist_eq, sub_zero] using huδ)
-    exact (show (1 / 2 : ℝ) < (z * K u).re from hBall hp).le
+    have hPt : (t, u) ∈ U := hBall hp
+    change (1 / 2 : ℝ) < (z * K u).re at hPt
+    exact hPt.le
   have hInd : crossHeightCutoffKernel q (Real.exp t) 2 = (Ioo (-r) r).indicator K := by
     funext u
     change (if q < crossInvertedHeight (Real.exp t) 2 u then K u else 0) = _
@@ -101,6 +104,7 @@ theorem exists_cross_cutoff_logHeight_window :
   rw [hInd, integral_indicator measurableSet_Ioo]
   exact rotated_interval_integral_positive K hKC z hr hLo
 
+set_option maxHeartbeats 1000000 in
 theorem exists_positive_odd_cross_fourier_on_logHeight_window :
     ∃ q ε : ℝ, ∃ z : ℂ, 1 / 16 < q ∧ q < 1 / 4 ∧ 0 < ε ∧ z ≠ 0 ∧
       ∀ t : ℝ, |t| < ε →

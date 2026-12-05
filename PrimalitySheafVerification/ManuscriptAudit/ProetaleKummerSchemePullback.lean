@@ -36,7 +36,7 @@ private def chartProjection : baseChange f ⋙ underlying X ⟶ underlying Y whe
 set_option maxHeartbeats 3800000 in
 /-- Maps of actual coordinate units via the projection from each base-changed chart. -/
 def unitsToDirectImage : unitSheaf Y ⟶ (directImage f A).obj (unitSheaf X) := by
-  let χ := CategoryTheory.whiskerRight (chartProjection f).op
+  let χ := Functor.whiskerRight (chartProjection f).op
     (Scheme.Γ ⋙ ringUnits ⋙ AddCommGrpCat.uliftFunctor.{1})
   exact ⟨χ⟩
 

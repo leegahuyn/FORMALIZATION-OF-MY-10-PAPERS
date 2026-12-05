@@ -58,7 +58,11 @@ theorem comparison_bijective
     (AddCommGrpCat.epi_iff_surjective _).mp inferInstance
   have hi : Function.Injective ((nativePresheaf I).map (j f n).inv.op) :=
     (AddCommGrpCat.mono_iff_injective _).mp inferInstance
-  exact Function.Bijective.comp ⟨hi, hs⟩ (h _ inferInstance)
+  let V := NativeAffineUnderRingRawSections.chart (degree f n)
+  have hV := h V (show IsAffine V.left from inferInstance)
+  change Function.Bijective (⇑((nativePresheaf I).map (j f n).inv.op) ∘
+    ⇑((toNative (X (A := A)) I).app (op V)))
+  exact Function.Bijective.comp ⟨hi, hs⟩ hV
 
 variable {f} {g : Arrow (Under (R (A := A)))}
   [WeaklyEtale (Spec.map g.left.hom)] [WeaklyEtale (Spec.map g.right.hom)]
@@ -87,7 +91,7 @@ theorem comparison_natural (n : ℕ) :
     (NativeAffineEtaleKanComparison.raw (X (A := A)) I).map a.op ≫
       (η.app _ ≫ (nativePresheaf I).map (j g n).inv.op)
   rw [Category.assoc, ← Functor.map_comp, ← op_comp, h, op_comp, Functor.map_comp,
-    ← Category.assoc, ← η.naturality, Category.assoc]
+    ← Category.assoc, ← η.naturality, Category.assoc] <;> rfl
 
 end
 end ManuscriptAudit.NativeAffineCechRawComparison

@@ -55,7 +55,7 @@ private theorem fderiv_eq_zero_of_above {F : ℂ → ℂ} {B : ℝ}
       rw [fractionalLinear_eq, UpperHalfPlane.coe_im] at hW
       exact hW
     exact hV.trans_le (im_smul_le_maximumHeight u g)
-  rw [hLocal.fderiv_eq (𝕜 := ℝ), fderiv_const]
+  rw [hLocal.fderiv_eq (𝕜 := ℝ), fderiv_const] <;> rfl
 
 def oddCovariantDirection (v c : ℂ) (f : OddSmoothCompactCore) (z : ℍ) : ℂ :=
   (z.im : ℂ) * fderiv ℝ (f : ℂ → ℂ) (z : ℂ) v + c * (f : ℂ → ℂ) z
@@ -118,6 +118,7 @@ def oddCovariantDirectionL2 (v c : ℂ) : OddSmoothCompactCore →ₗ[ℂ] OddMa
       MemLp.coeFn_toLp (oddCovariantDirection_memLp v c f),
       Lp.coeFn_smul a ((oddCovariantDirection_memLp v c f).toLp _)]
       with z h₁ h₂ h₃
+    simp only [RingHom.id_apply]
     rw [h₁, h₃]
     change oddCovariantDirection v c (a • f) z = a • ((oddCovariantDirection_memLp v c f).toLp _) z
     rw [oddCovariantDirection_smul, h₂] <;> rfl

@@ -28,7 +28,8 @@ theorem gridEndpoint_strictMono {a b : ℝ} (hab : a < b) {n : ℕ} (hn : 0 < n)
   intro i j hij
   have hN : (0 : ℝ) < n := by exact_mod_cast hn
   have hIJ : (i : ℝ) < (j : ℝ) := by exact_mod_cast hij
-  exact add_lt_add_left (mul_lt_mul_of_pos_left hIJ (div_pos (sub_pos.mpr hab) hN)) a
+  unfold gridEndpoint
+  exact add_lt_add_right (mul_lt_mul_of_pos_left hIJ (div_pos (sub_pos.mpr hab) hN)) a
 
 theorem gridEndpoint_step (a b : ℝ) (n i : ℕ) :
     gridEndpoint a b n (i + 1) - gridEndpoint a b n i = (b - a) / (n : ℝ) := by

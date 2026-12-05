@@ -132,8 +132,12 @@ theorem lintegral_hyperbolic_highStrip {D : ℍ → ℝ} (hD : Continuous D) (hD
     setLIntegral_prod_symm (fun p => ENNReal.ofReal (K p)) hK'.aemeasurable
   rw [hHyper, ← hPull, ← hEq, Measure.volume_eq_prod, hFub]
   refine setLIntegral_congr_fun measurableSet_Ici (fun y _ => ?_)
-  have hCy : Continuous (fun x : ℝ => K (x, y)) :=
-    (hD.comp (continuous_upperStripPoint.comp (continuous_id.prodMk continuous_const))).div_const _
+  have hSlice : Continuous (fun x : ℝ => upperStripPoint x y) :=
+    continuous_upperStripPoint.comp
+      (continuous_id.prodMk (continuous_const : Continuous (fun _ : ℝ => y)))
+  have hCy : Continuous (fun x : ℝ => K (x, y)) := by
+    change Continuous (fun x : ℝ => D (upperStripPoint x y) / y ^ 2)
+    exact (hD.comp hSlice).div_const (y ^ 2)
   have hIy : IntegrableOn (fun x : ℝ => K (x, y)) (Icc a b) :=
     hCy.continuousOn.integrableOn_compact isCompact_Icc
   rw [← ofReal_integral_eq_lintegral_ofReal hIy

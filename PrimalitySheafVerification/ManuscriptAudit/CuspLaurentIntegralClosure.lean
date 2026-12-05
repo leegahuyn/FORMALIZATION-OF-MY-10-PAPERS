@@ -48,13 +48,16 @@ theorem toFraction_injective : Function.Injective (toFraction K) := by
   rw [h, map_zero]
 
 /-- The polynomial functions considered as an algebra over the cusp ring. -/
-abbrev polynomialToLaurent : B K →ₐ[A K] L K := Algebra.ofId (B K) (L K) |>.restrictScalars (A K)
+def polynomialToLaurent : B K →ₐ[A K] L K where
+  __ := (Polynomial.toLaurent : B K →+* L K)
+  commutes' _ := rfl
 
 private theorem polynomial_isIntegral (b : B K) :
     IsIntegral (A K) (polynomialToLaurent K b) := by
   letI : Module.Finite (A K) (B K) := CuspDelta.paper2_cusp_inclusion_finite K
   letI : Algebra.IsIntegral (A K) (B K) := Algebra.IsIntegral.of_finite _ _
-  exact (Algebra.IsIntegral.isIntegral b).map (polynomialToLaurent K)
+  exact (isIntegral_algHom_iff (polynomialToLaurent K) Polynomial.toLaurent_injective).2
+    (Algebra.IsIntegral.isIntegral b)
 
 private theorem polynomial_is_integral_closure :
     IsIntegralClosure (B K) (A K) (F K) := by
@@ -66,7 +69,9 @@ private theorem polynomial_is_integral_closure :
 
 /-- A native polynomial chart for the relative integral closure in the Laurent puncture. -/
 def polynomialEquiv : B K ≃ₐ[A K] integralClosure (A K) (L K) := by
-  let f := (polynomialToLaurent K).codRestrict _ (polynomial_isIntegral K)
+  let f : B K →ₐ[A K] integralClosure (A K) (L K) :=
+    (polynomialToLaurent K).codRestrict (integralClosure (A K) (L K))
+      (fun b ↦ (mem_integralClosure_iff).mpr (polynomial_isIntegral K b))
   refine AlgEquiv.ofBijective f ⟨?_, ?_⟩
   · intro a b h
     exact Polynomial.toLaurent_injective (congrArg Subtype.val h)

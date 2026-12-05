@@ -54,7 +54,7 @@ private theorem chartHeightWeight_eq (z : ℍ) :
     chartHeightWeight z = ENNReal.ofReal ((z.im ^ 2)⁻¹) := by
   rw [chartHeightWeight, ← ENNReal.ofReal_coe_nnreal]
   congr 1
-  simp only [NNReal.coe_pow, NNReal.coe_div, NNReal.coe_one, NNReal.coe_mk, one_div, inv_pow]
+  simp only [NNReal.coe_pow, NNReal.coe_div, NNReal.coe_inv, NNReal.coe_one, NNReal.coe_mk, one_div, inv_pow]
 
 theorem lintegral_upperRectangle_le_euclidean {F : ℝ × ℝ → ℝ≥0∞} (hF : Measurable F)
     {a b c d B : ℝ} (hB : 0 < B) (hBc : B ≤ c) :
@@ -88,7 +88,9 @@ theorem lintegral_upperRectangle_le_euclidean {F : ℝ × ℝ → ℝ≥0∞} (h
         intro p
         simp [G, e, Complex.measurableEquivRealProd_symm_apply]
   change (∫⁻ z in R, D z) ≤ C * ∫⁻ p : ℝ × ℝ in Icc a b ×ˢ Icc c d, F p
-  rw [← hFub, ← lintegral_const_mul C hD, UpperHalfPlane.volume_def,
+  have hVol : (volume : Measure ℍ) = μ.withDensity chartHeightWeight :=
+    UpperHalfPlane.volume_def
+  rw [← hFub, ← lintegral_const_mul C hD, hVol,
     setLIntegral_withDensity_eq_setLIntegral_mul μ measurable_chartHeightWeight hD hR]
   apply setLIntegral_mono' hR
   intro z hz

@@ -33,9 +33,13 @@ private theorem regularPart_eq_sub (s : ℝ) :
 private theorem regularPart_deriv {s : ℝ} (hs : 1 < s) :
     HasDerivAt (regularPart a) (-primeSeries a s + c (q := q) / (s - 1)) s := by
   have hArg : HasDerivAt (fun x : ℝ ↦ x - 1) 1 s := (hasDerivAt_id s).sub_const 1
-  have hLog := (Real.hasDerivAt_log (sub_ne_zero.mpr hs.ne')).comp s hArg
-  simpa only [regularPart, Function.comp_apply, mul_one, div_eq_mul_inv] using
-    (hasDerivAt_primeDirichletSeries a hs).add (hLog.const_mul (c (q := q)))
+  have hLog : HasDerivAt (fun x : ℝ ↦ Real.log (x - 1)) (s - 1)⁻¹ s := by
+    simpa only [Function.comp_apply, mul_one] using
+      (Real.hasDerivAt_log (sub_ne_zero.mpr hs.ne')).comp s hArg
+  change HasDerivAt (primeDirichletSeries a + (fun x : ℝ ↦ c (q := q) * Real.log (x - 1)))
+    (-primeSeries a s + c (q := q) / (s - 1)) s
+  rw [div_eq_mul_inv]
+  exact (hasDerivAt_primeDirichletSeries a hs).add (hLog.const_mul (c (q := q)))
 
 /-- After subtracting its explicit logarithm, the actual prime series is bounded
 up to the boundary of the real region of absolute convergence. -/
@@ -63,8 +67,9 @@ theorem bounded_logarithmic_error (ha : IsUnit a) :
   rw [← regularPart_eq_sub a s]
   calc
     |regularPart a s| ≤ |regularPart a s - regularPart a 2| + |regularPart a 2| := by
-      convert abs_add_le (regularPart a s - regularPart a 2) (regularPart a 2) using 1 <;> ring
-    _ ≤ _ := add_le_add_right hNear _
+      simpa only [sub_add_cancel] using
+        abs_add_le (regularPart a s - regularPart a 2) (regularPart a 2)
+    _ ≤ _ := add_le_add_left hNear _
 
 /-- The genuine prime sum divided by log(1/(s−1)) has the Dirichlet density. -/
 theorem normalized_primeSeries_tendsto (ha : IsUnit a) :
@@ -95,9 +100,9 @@ theorem normalized_primeSeries_tendsto (ha : IsUnit a) :
 theorem normalized_primeSeries_after_exceptions (ha : IsUnit a) (E : Finset ℕ) :
     Tendsto (fun s ↦ (primeDirichletSeries a s -
       FiniteSupportDirichletLimit.finiteWeight
-        (E.filter (fun p ↦ p.Prime ∧ (p : ZMod q) = a)) s) / normalizer s)
+        (E.filter (fun p : ℕ ↦ p.Prime ∧ (p : ZMod q) = a)) s) / normalizer s)
       (𝓝[>] (1 : ℝ)) (𝓝 (c (q := q))) := by
-  let D := E.filter (fun p ↦ p.Prime ∧ (p : ZMod q) = a)
+  let D : Finset ℕ := E.filter (fun p : ℕ ↦ p.Prime ∧ (p : ZMod q) = a)
   have hPos : ∀ p ∈ D, 0 < p := by
     intro p hp
     exact ((Finset.mem_filter.mp hp).2.1).pos

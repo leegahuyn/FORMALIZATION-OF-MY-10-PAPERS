@@ -89,11 +89,15 @@ theorem phaseCellReconstruction_error_le (C : ι → Set α) (u : ι → α → 
     obtain ⟨i, hi⟩ := mem_iUnion.mp hz
     have hCompl : z ∉ (⋃ i, C i)ᶜ := fun hz => hz h
     rw [phaseCellReconstruction_of_mem u a hi, indicator_of_notMem hCompl, zero_add]
-    conv_lhs => rw [← indicator_of_mem (show z ∈ C i from hi.1)]
-    exact Finset.single_le_sum (fun _ _ => zero_le _) (Finset.mem_univ i)
+    have hterm : (C i).indicator
+        (fun w => ENNReal.ofReal (‖F w - a i * u i w‖ ^ 2)) z =
+        ENNReal.ofReal (‖F z - a i * u i z‖ ^ 2) :=
+      indicator_of_mem hi.1 _
+    rw [← hterm]
+    exact Finset.single_le_sum (fun _ _ => bot_le) (Finset.mem_univ i)
   · have hCompl : z ∈ (⋃ i, C i)ᶜ := h
     rw [phaseCellReconstruction_of_notMem u a h, sub_zero, indicator_of_mem hCompl]
-    exact le_add_of_nonneg_right (zero_le _)
+    exact le_add_of_nonneg_right (by positivity)
 
 variable [MeasurableSpace α] {μ : Measure α} [IsFiniteMeasure μ]
 

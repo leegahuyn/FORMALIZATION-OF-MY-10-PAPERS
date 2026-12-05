@@ -47,7 +47,8 @@ private abbrev inverseLaurent : Polynomial K →ₐ[K] LaurentPolynomial K :=
 private theorem affineLaurent_formula :
     laurentToAffineCusp K = Spec.map (CommRingCat.ofHom
       ((inverseLaurent K).comp (CuspSubalgebra K).val).toRingHom) := by
-  unfold CuspChartIntersectionMaps.laurentToAffineCusp CuspYChartImage.laurentToCusp
+  change Spec.map (CommRingCat.ofHom (LaurentPolynomial.invert (R := K)).toRingHom) ≫
+      Spec.map (CommRingCat.ofHom (CuspYChartOverlapAlgebra.cuspLaurent K).toRingHom) = _
   rw [← Spec.map_comp] <;> rfl
 
 theorem line_overlap_commutes (m : ℕ) :
@@ -84,7 +85,8 @@ private def cover : (projectiveCusp K).OpenCover.{0} where
   X := chart K
   f := inclusion K
   mem₀ := by
-    rw [presieve₀_mem_precoverage_iff]
+    change Presieve.ofArrows (chart K) (inclusion K) ∈ Scheme.precoverage @IsOpenImmersion (projectiveCusp K)
+    apply (Scheme.ofArrows_mem_precoverage_iff @IsOpenImmersion).mpr
     refine ⟨?_, ?_⟩
     · intro x
       have hx : x ∈ Set.range (affineOpen K) ∪ Set.range (lineOpen K) := by
@@ -178,6 +180,8 @@ theorem lineOpen_toBase :
     lineOpen K ≫ projectiveCuspToBase K =
       Spec.map (CommRingCat.ofHom (algebraMap K (Polynomial K))) := by
   apply line_restriction_injective K
+  change laurentToAffineLine K ≫ (lineOpen K ≫ projectiveCuspToBase K) =
+    laurentToAffineLine K ≫ Spec.map (CommRingCat.ofHom (algebraMap K (Polynomial K)))
   rw [← Category.assoc, ← laurent_maps_commute, Category.assoc, affineOpen_toBase,
     affineLaurent_formula]
   exact (preserves_field K ((inverseLaurent K).comp (CuspSubalgebra K).val)).trans

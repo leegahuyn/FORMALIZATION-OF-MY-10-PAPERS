@@ -1,5 +1,6 @@
 import Lean.Util.CollectAxioms
 import Mathlib.AlgebraicGeometry.Limits
+import Mathlib.AlgebraicGeometry.Morphisms.Smooth
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Topology.Connected.Clopen
 import PrimalitySheafVerification.ManuscriptAudit.ArithmeticLineModel
@@ -25,8 +26,10 @@ def structureMap : twoLines K ⟶ Spec (CommRingCat.of K) :=
   coprod.desc (lineMap K) (lineMap K)
 
 theorem structureMap_smooth : Smooth (structureMap K) := by
-  refine (IsZariskiLocalAtSource.iff_of_openCover (P := @Smooth)
-    (f := structureMap K) (coprodOpenCover.{0} (line K) (line K))).mpr ?_
+  letI : HasRingHomProperty (@Smooth.{0}) RingHom.Smooth := inferInstance
+  letI : IsZariskiLocalAtSource (@Smooth.{0}) := inferInstance
+  apply IsZariskiLocalAtSource.of_openCover (P := @Smooth.{0})
+    (coprodOpenCover.{0} (line K) (line K))
   intro j
   rcases j with j | j
   · change Smooth (coprod.inl ≫ structureMap K)

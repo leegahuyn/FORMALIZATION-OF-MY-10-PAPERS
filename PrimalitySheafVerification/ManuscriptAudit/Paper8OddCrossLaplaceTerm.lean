@@ -30,7 +30,8 @@ theorem logarithmicThreshold_le_iff (j : ℕ) (t : ℝ) :
 
 private theorem logarithmicThreshold_nonneg (j : ℕ) : 0 ≤ logarithmicThreshold j := by
   unfold logarithmicThreshold
-  exact Real.log_nonneg (by positivity)
+  apply Real.log_nonneg
+  exact_mod_cast Nat.succ_le_succ (Nat.zero_le j)
 
 private theorem setIntegral_logarithmic_indicator {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [CompleteSpace E] (g : ℝ → E) (j : ℕ) :

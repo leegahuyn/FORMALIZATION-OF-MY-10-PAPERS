@@ -103,7 +103,8 @@ theorem exists_glue (hApprox : FiniteTupleApproximation A B) (d : B →ₐ[A] D)
   have hg : f₀ ≫ g = j.hom ≫ d.toUnder := by
     rw [← Category.assoc, hLeg, Category.assoc]
     have hrd : f ≫ r.toUnder = d.toUnder := by
-      change (IsScalarTower.toAlgHom A B F).toUnder ≫ r.toUnder = d.toUnder
+      change AlgHom.toUnder (R := CommRingCat.of A) (IsScalarTower.toAlgHom A B F) ≫
+        AlgHom.toUnder (R := CommRingCat.of A) r = AlgHom.toUnder (R := CommRingCat.of A) d
       rw [← AlgHom.toUnder_comp, hr]
     rw [hrd]
   have hL : a ≫ y = x ≫ p₀ := by

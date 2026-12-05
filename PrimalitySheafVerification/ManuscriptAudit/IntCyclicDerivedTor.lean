@@ -66,18 +66,17 @@ def torOneEquivKernel (A : C) (n : ℕ) (hn : n ≠ 0) :
       exact hy
   let iKer := e.ofSubmodules (LinearMap.ker S.g.hom) (LinearMap.ker D) hKer
   let iCycles := S.moduleCatCyclesIso
-  let B : C := ModuleCat.of ℤ (LinearMap.ker D)
-  let iKernel : S.moduleCatLeftHomologyData.K ≃ₗ[ℤ] B :=
-    AddEquiv.toIntLinearEquiv
-      (modM := S.moduleCatLeftHomologyData.K.isModule) (modM₂ := B.isModule)
-      (show (S.moduleCatLeftHomologyData.K : Type) ≃+ (B : Type) from iKer.toAddEquiv)
+  let iKernel := iKer.toModuleIso
   let iDerived : (T.leftDerived 1).obj (residues n) ≅ K.homology 1 :=
     (resolution n hn).isoLeftDerivedObj T 1
   let iShort : K.homology 1 ≅ S.homology :=
     K.homologyIsoSc' 2 1 0 (by simp) (by simp)
   letI : IsIso S.homologyπ := S.isIso_homologyπ hf
   change (T.leftDerived 1).obj (residues n) ≅ ModuleCat.of ℤ (LinearMap.ker D)
-  exact iDerived ≪≫ iShort ≪≫ (asIso S.homologyπ).symm ≪≫ iCycles ≪≫ iKernel.toModuleIso
+  let targetWith (m : Module ℤ ↥D.ker) : C := @ModuleCat.of ℤ _ ↥D.ker D.ker.addCommGroup m
+  have hTarget : targetWith D.ker.module = ModuleCat.of ℤ (LinearMap.ker D) :=
+    congrArg targetWith (Subsingleton.elim _ _)
+  exact iDerived ≪≫ iShort ≪≫ (asIso S.homologyπ).symm ≪≫ iCycles ≪≫ iKernel ≪≫ eqToIso hTarget
 
 end
 end ManuscriptAudit.IntCyclicDerivedTor

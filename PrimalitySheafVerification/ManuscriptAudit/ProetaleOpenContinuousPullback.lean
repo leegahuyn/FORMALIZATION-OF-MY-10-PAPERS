@@ -59,8 +59,6 @@ private theorem diagonal_restrict :
       (((restriction j A).map (diagonal M f)).hom.app W
         ((restrictionFunctionsIso j M).inv.hom.app W a))).down) t = _
   have h := directImageRestrictionIso_hom_app_app H (functions M X) W.unop
-  have hw : op W.unop = W := rfl
-  rw [hw] at h
   rw [h]
   change (show C(↥W.unop.left, M) from a.down)
       ((((reindexIso H).hom.app W.unop).left ≫ pullback.fst (W.unop.hom ≫ j) f) t) =
@@ -114,8 +112,11 @@ theorem ambient_commutes :
       rw [hn]
       have he : e.inv.app (functions M X) ≫ e.hom.app (functions M X) = 𝟙 _ :=
         (e.app (functions M X)).inv_hom_id
-      simp only [Category.assoc, he, Category.comp_id]
-      rw [← Q.map_comp, hu]
+      calc
+        _ = v ≫ ((Q.map u ≫ Q.map ((restriction i A).map z)) ≫
+            (e.inv.app (functions M X) ≫ e.hom.app (functions M X))) := by
+          simp only [Category.assoc]
+        _ = v ≫ Q.map h := by rw [he, Category.comp_id, ← Q.map_comp, hu]
     _ = _ := (diagonal_restrict f g i j H M).symm.trans (Category.assoc _ _ _).symm
 
 /-- Pullback on actual continuous compact-support cohomology. -/

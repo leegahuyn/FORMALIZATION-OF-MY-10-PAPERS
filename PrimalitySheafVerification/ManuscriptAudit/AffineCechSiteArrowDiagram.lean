@@ -57,9 +57,9 @@ def diagram : J ⥤ (Arrow (Site (A := A) P))ᵒᵖ where
   obj j := op (Arrow.mk (siteMap P (F.obj j) (hL j) (hR j)))
   map {i j} f := (siteSquare P (hL i) (hR i) (hL j) (hR j) (F.map f)).op
   map_id j := by
-    rw [Functor.map_id, square_id, op_id]
+    rw [CategoryTheory.Functor.map_id F, square_id, op_id]
   map_comp {i j k} f g := by
-    rw [Functor.map_comp, square_comp, op_comp]
+    rw [CategoryTheory.Functor.map_comp F, square_comp, op_comp]
 
 variable (c : Cocone F) (cL : P (Spec.map c.pt.left.hom)) (cR : P (Spec.map c.pt.right.hom))
 

@@ -1,6 +1,6 @@
 import Lean.Util.CollectAxioms
 import PrimalitySheafVerification.ManuscriptAudit.Paper4ExceptionalPrimeProgression
-import PrimalitySheafVerification.ManuscriptAudit.Paper4PrimeDirichletExceptions
+import PrimalitySheafVerification.ManuscriptAudit.Paper4LiteralDirichletDensity
 
 /-! Paper 4, physical pp. 139–140: genuine Dirichlet limits for the
 literal primes dividing the gcd or discriminant, and their complement. -/
@@ -60,6 +60,28 @@ theorem good_progression_dirichlet_density {a q g d : ℕ} [NeZero q]
     simp only [hPrime, true_and, hNot]
   · simp [hPrime]
 
+
+/-- The actual bad-prime support has density zero with the literal prime
+denominator, including after any fixed finite omissions in that denominator. -/
+theorem exceptional_literal_dirichlet_density {g d : ℕ} (hg : g ≠ 0) (hd : d ≠ 0)
+    (F : Finset ℕ) :
+    Tendsto (fun s ↦ exceptionalWeight g d s /
+      Paper4LiteralDirichletDensity.allPrimeSeriesOutside F s) (𝓝[>] (1 : ℝ)) (𝓝 0) :=
+  Paper4LiteralDirichletDensity.tendsto_div_allPrimeSeriesOutside F
+    (exceptional_dirichlet_density hg hd)
+
+/-- Actual reduced progression after excluding all primes dividing either
+of the specified nonzero integers, with the manuscript's denominator. -/
+theorem good_progression_literal_dirichlet_density {a q g d : ℕ} [NeZero q]
+    (ha : a.Coprime q) (hg : g ≠ 0) (hd : d ≠ 0) :
+    Tendsto (fun s : ℝ ↦ (∑' p : ℕ, if p.Prime ∧ (p ≡ a [MOD q]) ∧
+      ¬ p ∣ g ∧ ¬ p ∣ d then (p : ℝ) ^ (-s) else 0) /
+        (∑' p : ℕ, if p.Prime then (p : ℝ) ^ (-s) else 0))
+      (𝓝[>] (1 : ℝ)) (𝓝 ((q.totient : ℝ)⁻¹)) := by
+  simpa [Paper4LiteralDirichletDensity.allPrimeSeriesOutside] using
+    (Paper4LiteralDirichletDensity.tendsto_div_allPrimeSeriesOutside ∅
+      (good_progression_dirichlet_density ha hg hd))
+
 end
 end ManuscriptAudit.Paper4ExceptionalDirichletDensity
 
@@ -67,7 +89,9 @@ open Lean Elab Command in
 run_cmd do
   for name in [``ManuscriptAudit.Paper4ExceptionalDirichletDensity.exceptionalWeight_eq_finiteWeight,
       ``ManuscriptAudit.Paper4ExceptionalDirichletDensity.exceptional_dirichlet_density,
-      ``ManuscriptAudit.Paper4ExceptionalDirichletDensity.good_progression_dirichlet_density] do
+      ``ManuscriptAudit.Paper4ExceptionalDirichletDensity.good_progression_dirichlet_density,
+      ``ManuscriptAudit.Paper4ExceptionalDirichletDensity.exceptional_literal_dirichlet_density,
+      ``ManuscriptAudit.Paper4ExceptionalDirichletDensity.good_progression_literal_dirichlet_density] do
     let ax ← collectAxioms name
     let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
     unless ax.all (fun a ↦ allowed.contains a) do

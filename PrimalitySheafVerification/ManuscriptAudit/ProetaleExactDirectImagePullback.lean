@@ -1,7 +1,6 @@
 import Lean.Util.CollectAxioms
 import PrimalitySheafVerification.ManuscriptAudit.ProetaleExactDirectImageCohomology
 import PrimalitySheafVerification.ManuscriptAudit.ProetaleSchemeCohomologyPullback
-import PrimalitySheafVerification.ManuscriptAudit.ProetaleCohomologyIso
 
 /-! The exact direct-image comparison is the literal pullback of the
 coefficient morphism on the scheme's native pro-étale cohomology. -/
@@ -13,7 +12,6 @@ open ProetaleBaseChange (directImage)
 open ProetaleInverseImage (inverseImage adjunction constantInverseImageIso)
 open ProetaleSchemeCohomologyPullback (mapOfDirectImage)
 open ProetaleExactDirectImageCohomology (cohomologyEquiv)
-open ProetaleCohomologyIso (cohomologyIso)
 
 noncomputable section
 
@@ -52,7 +50,10 @@ theorem pullback_eq {V : C Y} {W : C X} (a : V ⟶ (directImage f A.{u}).obj W)
 the actual native pullback is bijective in every degree. -/
 theorem pullback_bijective {V : C Y} {W : C X} (a : V ⟶ (directImage f A.{u}).obj W)
     [IsIso a] (n : ℕ) : Function.Bijective (mapOfDirectImage f a n) := by
-  let E := (cohomologyIso (asIso a) n).trans (cohomologyEquiv f W n)
+  let H := Sheaf.functorH (Scheme.ProEt.topology Y) n
+  let e : Sheaf.H V n ≃+ Sheaf.H ((directImage f A.{u}).obj W) n :=
+    (H.mapIso (asIso a)).addCommGroupIsoToAddEquiv
+  let E := e.trans (cohomologyEquiv f W n)
   have h : ⇑(mapOfDirectImage f a n) = ⇑E := funext (pullback_eq f a n)
   rw [h]
   exact E.bijective

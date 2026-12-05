@@ -28,7 +28,18 @@ variable {A B D M N : Type u}
   [IsScalarTower A B D] [Algebra.Etale A M] [Algebra.Etale A N]
   [WeaklyEtale (structureMap B D)]
 
-set_option maxHeartbeats 2600000 in
+private theorem extend_match {E : Type u} [CommRing E]
+    [Algebra A E] [Algebra B E] [IsScalarTower A B E]
+    (v : M →ₐ[A] D) (f : N →ₐ[A] E) (p : M →ₐ[A] N) (l : D →ₐ[B] E)
+    (h : f.comp p = (l.restrictScalars A).comp v) :
+    (extend (B := B) f).comp (extendMap (B := B) p) = l.comp (extend (B := B) v) := by
+  calc
+    _ = extend (B := B) (f.comp p) := extend_comp (B := B) p f
+    _ = extend (B := B) ((l.restrictScalars A).comp v) :=
+      congrArg (fun b : M →ₐ[A] E ↦ extend (B := B) b) h
+    _ = _ := (postcomp_extend (A := A) (B := B) (D := D) (E := E) v l).symm
+
+set_option maxHeartbeats 6500000 in
 /-- A matching section's two actual stage maps to the limiting
 tensor square can be represented with the same exact identities
 on one genuine relative affine étale stage. -/
@@ -39,12 +50,10 @@ theorem exists_relative_stage (hApprox : FiniteTupleApproximation B D)
     RelativeWitness (extend (B := B) v) (extendMap (B := B) p) (extendMap (B := B) q) := by
   have hL : (extend (B := B) f).comp (extendMap (B := B) p) =
       (includeLeft : D →ₐ[B] D ⊗[B] D).comp (extend v) :=
-    (extend_comp p f).trans ((congrArg (extend (B := B)) hp).trans
-      (postcomp_extend v includeLeft).symm)
+    extend_match (B := B) (E := D ⊗[B] D) v f p includeLeft hp
   have hR : (extend (B := B) f).comp (extendMap (B := B) q) =
       (includeRight : D →ₐ[B] D ⊗[B] D).comp (extend v) :=
-    (extend_comp q f).trans ((congrArg (extend (B := B)) hq).trans
-      (postcomp_extend v includeRight).symm)
+    extend_match (B := B) (E := D ⊗[B] D) v f q includeRight hq
   exact exists_match hApprox (extend (B := B) v) (extend (B := B) f)
     (extendMap (B := B) p) (extendMap (B := B) q) hL hR
 

@@ -3,6 +3,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.Calculus.Deriv.Star
 import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Inv
 
 /-! Directional logarithmic derivative of the inverse complex argument factor. -/
 
@@ -12,8 +13,9 @@ noncomputable section
 
 private theorem hasDerivAt_complex_affine (d e : ℂ) :
     HasDerivAt (fun t : ℝ => d + (t : ℂ) * e) e 0 := by
-  simpa only [Complex.ofReal_one, one_mul, zero_add] using
-    (hasDerivAt_const (0 : ℝ) d).add (((hasDerivAt_id' (0 : ℝ)).ofReal_comp).mul_const e)
+  apply (hasDerivAt_const_add_iff d).mpr
+  simpa only [Complex.ofReal_one, one_mul] using
+    HasDerivAt.mul_const (HasDerivAt.ofReal_comp (hasDerivAt_id' (0 : ℝ))) e
 
 theorem hasDerivAt_complex_norm_affine {d : ℂ} (e : ℂ) (hd : d ≠ 0) :
     HasDerivAt (fun t : ℝ => ‖d + (t : ℂ) * e‖) (‖d‖ * (e / d).re) 0 := by
@@ -21,11 +23,9 @@ theorem hasDerivAt_complex_norm_affine {d : ℂ} (e : ℂ) (hd : d ≠ 0) :
   have hD₀ : D 0 = d := by simp [D]
   have hDn : 0 < ‖d‖ := norm_pos_iff.mpr hd
   have hR : HasDerivAt (fun t : ℝ => d.re + t * e.re) e.re 0 := by
-    simpa only [one_mul, zero_add] using
-      (hasDerivAt_const (0 : ℝ) d.re).add ((hasDerivAt_id' (0 : ℝ)).mul_const e.re)
+    exact (hasDerivAt_const_add_iff d.re).mpr (hasDerivAt_mul_const (x := (0 : ℝ)) e.re)
   have hI : HasDerivAt (fun t : ℝ => d.im + t * e.im) e.im 0 := by
-    simpa only [one_mul, zero_add] using
-      (hasDerivAt_const (0 : ℝ) d.im).add ((hasDerivAt_id' (0 : ℝ)).mul_const e.im)
+    exact (hasDerivAt_const_add_iff d.im).mpr (hasDerivAt_mul_const (x := (0 : ℝ)) e.im)
   have hSq : HasDerivAt (fun t : ℝ => ‖D t‖ ^ 2)
       (2 * (d.re * e.re + d.im * e.im)) 0 := by
     have hF : (fun t : ℝ => ‖D t‖ ^ 2) =
@@ -38,7 +38,7 @@ theorem hasDerivAt_complex_norm_affine {d : ℂ} (e : ℂ) (hd : d ≠ 0) :
       ring
     rw [hF]
     simpa only [Nat.cast_ofNat, Nat.reduceSub, pow_one, zero_mul, add_zero, mul_assoc, ← mul_add] using
-      (hR.pow 2).add (hI.pow 2)
+      HasDerivAt.fun_add (HasDerivAt.pow hR 2) (HasDerivAt.pow hI 2)
   have hN : HasDerivAt (fun t : ℝ => Real.sqrt (‖D t‖ ^ 2))
       ((2 * (d.re * e.re + d.im * e.im)) / (2 * Real.sqrt (‖D 0‖ ^ 2))) 0 :=
     hSq.sqrt (by rw [hD₀]; exact (sq_pos_of_pos hDn).ne')
@@ -54,8 +54,11 @@ theorem hasDerivAt_inverse_argument_affine {d : ℂ} (e : ℂ) (hd : d ≠ 0) :
     HasDerivAt (fun t : ℝ => ((‖d + (t : ℂ) * e‖ : ℝ) : ℂ) / (d + (t : ℂ) * e))
       (-Complex.I * ((e / d).im : ℂ) * ((‖d‖ : ℂ) / d)) 0 := by
   have hD := hasDerivAt_complex_affine d e
-  have hN := (hasDerivAt_complex_norm_affine e hd).ofReal_comp
-  have hQ := hN.div hD (by simpa only [Complex.ofReal_zero, zero_mul, add_zero] using hd)
+  have hN : HasDerivAt (fun t : ℝ => (‖d + (t : ℂ) * e‖ : ℂ))
+      ((‖d‖ * (e / d).re : ℝ) : ℂ) 0 :=
+    HasDerivAt.ofReal_comp (hasDerivAt_complex_norm_affine e hd)
+  have hQ := HasDerivAt.fun_div hN hD
+    (by simpa only [Complex.ofReal_zero, zero_mul, add_zero] using hd)
   simp only [Complex.ofReal_zero, zero_mul, add_zero, Complex.ofReal_mul] at hQ
   have hSwap : (((e / d).re : ℝ) : ℂ) - e / d = -Complex.I * ((e / d).im : ℂ) := by
     apply Complex.ext <;> simp [Complex.sub_re, Complex.sub_im, Complex.mul_re, Complex.mul_im]

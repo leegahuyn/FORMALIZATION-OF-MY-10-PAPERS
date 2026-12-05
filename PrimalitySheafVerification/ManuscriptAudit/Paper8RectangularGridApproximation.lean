@@ -75,7 +75,8 @@ theorem sum_grid_cell_mean_error_le {f Dₓ Dᵧ : ℝ → ℝ → ℂ}
       (add_le_add (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hxδ (by norm_num)) (hP i j))
         (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hyδ (by norm_num)) (hQ i j)))
   calc
-    _ ≤ ∑ j ∈ Finset.range m, ∑ i ∈ Finset.range n, (2 * δ ^ 2) * P i j + (2 * δ ^ 2) * Q i j := by
+    _ ≤ ∑ j ∈ Finset.range m, ∑ i ∈ Finset.range n,
+        ((2 * δ ^ 2) * P i j + (2 * δ ^ 2) * Q i j) := by
       apply Finset.sum_le_sum
       intro j hj
       apply Finset.sum_le_sum
