@@ -118,14 +118,14 @@ theorem sum_lintegral_coreChartDerivativeSquare_le (f : OddSmoothCompactCore) (T
     _ = C * ∫⁻ p in R, E (coreCoordinatePoint p) :=
       lintegral_const_mul _ (hE.comp continuous_coreCoordinatePoint.measurable)
     _ ≤ C * (ENNReal.ofReal (T ^ 2) * ∫⁻ z in modularCoreRectangle T, E z) :=
-      mul_le_mul_left' (lintegral_euclideanCore_le_hyperbolic hE T) _
+      mul_le_mul_right (lintegral_euclideanCore_le_hyperbolic hE T) _
     _ ≤ C * (ENNReal.ofReal (T ^ 2) * (2 * ∫⁻ z in ModularGroup.fd, E z)) :=
-      mul_le_mul_left' (mul_le_mul_left' (lintegral_modularCoreRectangle_le_two hInv T) _) _
+      mul_le_mul_right (mul_le_mul_right (lintegral_modularCoreRectangle_le_two hInv T) _) _
     _ ≤ _ := by
       simp only [C, mul_assoc]
-      apply mul_le_mul_left'
-      apply mul_le_mul_left'
-      apply mul_le_mul_left'
+      apply mul_le_mul_right
+      apply mul_le_mul_right
+      apply mul_le_mul_right
       rw [← oddCoreGraphDensity_lintegral_eq_graphNorm]
       exact lintegral_oddChartEnergy_le_levelFour f
 

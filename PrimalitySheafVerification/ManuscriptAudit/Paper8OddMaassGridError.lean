@@ -105,13 +105,13 @@ theorem sum_oddGridCell_lintegral_error_le (f : OddSmoothCompactCore) {n m : ℕ
       simp only [Fintype.sum_prod_type]
     _ ≤ C * (D * ∑ q : levelFourRightCoset, ∫⁻ p in euclideanCoreRectangle T,
         ENNReal.ofReal (extendedOddChartDerivativeSquare f q p)) := by
-      apply mul_le_mul_left'
+      apply mul_le_mul_right
       rw [Finset.mul_sum]
       exact Finset.sum_le_sum (fun q _ => hQ q)
     _ ≤ _ := by
       simp only [C, D, mul_assoc]
-      apply mul_le_mul_left'
-      apply mul_le_mul_left'
+      apply mul_le_mul_right
+      apply mul_le_mul_right
       simpa only [mul_assoc] using sum_lintegral_coreChartDerivativeSquare_le f T
 
 end

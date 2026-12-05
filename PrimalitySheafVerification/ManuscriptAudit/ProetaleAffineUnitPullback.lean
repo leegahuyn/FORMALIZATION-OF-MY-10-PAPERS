@@ -38,7 +38,7 @@ theorem terminal_restrict {X : Scheme.{0}} {T T' : X.ProEt}
     change AddCommGrpCat.uliftZMultiplesAddEquiv _ ((e.homEquiv M F.obj) v) = _
     rw [Adjunction.homEquiv_unit]
     change ((𝟙 M) ≫ v.app (op U)) (⟨1⟩ : ULift.{1} ℤ) = _
-    rw [Category.id_comp]
+    rw [Category.id_comp] <;> rfl
   rw [h_eval hT, h_eval hT']
   have h := v.naturality r.op
   change (𝟙 M) ≫ v.app (op T') = v.app (op T) ≫ F.obj.map r.op at h
@@ -57,7 +57,9 @@ private abbrev hT (B : Scheme.{0}) : IsTerminal (T B) :=
 private abbrev U := (baseChange (f a)).obj (T (Y (R := R)))
 
 private def unitProjection : X (S := S) ⟶ (U a).left :=
-  pullback.lift (f a) (𝟙 _) (by simp only [Category.comp_id, Category.id_comp])
+  pullback.lift (f a) (𝟙 _) (by
+    change f a ≫ 𝟙 _ = 𝟙 _ ≫ f a
+    rw [Category.comp_id, Category.id_comp])
 
 private def terminalArrow : T (X (S := S)) ⟶ U a :=
   MorphismProperty.Over.homMk (unitProjection a) (pullback.lift_snd _ _ _)
@@ -91,13 +93,14 @@ theorem unitsMap_spec (u : Sheaf.H (unitSheaf (Y (R := R))) 0) :
     congrArg (fun t : x ⟶ y ↦ t.appTop) hProj
   have h₄ : ringUnits.map g.appTop ≫ (ringUnits.mapIso (Scheme.ΓSpecIso (CommRingCat.of S))).hom =
       (ringUnits.mapIso (Scheme.ΓSpecIso (CommRingCat.of R))).hom ≫ ringUnits.map a := by
-    simp only [Functor.mapIso_hom, ← Functor.map_comp, Scheme.ΓSpecIso_naturality]
+    simp only [Functor.mapIso_hom, ← Functor.map_comp]
+    exact congrArg ringUnits.map (Scheme.ΓSpecIso_naturality a)
   change ((ringUnits.mapIso (Scheme.ΓSpecIso (CommRingCat.of S))).hom)
       ((ringUnits.map r.left.appTop) ((ringUnits.map p.appTop) v.down)) = _
   have h₅ : (ringUnits.map r.left.appTop) ((ringUnits.map p.appTop) v.down) =
       (ringUnits.map g.appTop) v.down := by
     change (ringUnits.map p.appTop ≫ ringUnits.map r.left.appTop) v.down = _
-    rw [← Functor.map_comp, h₃]
+    rw [← Functor.map_comp, h₃] <;> rfl
   rw [h₅]
   exact ConcreteCategory.congr_hom h₄ v.down
 

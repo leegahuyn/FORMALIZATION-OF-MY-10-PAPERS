@@ -151,7 +151,7 @@ theorem lintegral_levelFourCuspTail_le_graphDensity (f : OddSmoothCompactCore) {
   refine (lintegral_levelFourCuspTail_le_chartMass f hT).trans
     ((oddCosetChart_lintegral_cusp_tail_le f hT').trans ?_)
   rw [mul_assoc]
-  exact mul_le_mul_left' (lintegral_oddChartEnergy_le_levelFour f) _
+  exact mul_le_mul_right (lintegral_oddChartEnergy_le_levelFour f) _
 
 end
 end ManuscriptAudit.Paper8OddMaassLevelFourTail

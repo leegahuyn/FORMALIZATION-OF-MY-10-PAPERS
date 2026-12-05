@@ -1,7 +1,8 @@
 import Lean.Elab.BuiltinEvalCommand
 import Lean.Util.CollectAxioms
 import Mathlib.Algebra.Homology.DerivedCategory.SingleTriangle
-import PrimalitySheafVerification.ManuscriptAudit.CuspNativeCompactSmoothHOne
+import PrimalitySheafVerification.ManuscriptAudit.CuspEtaleLocalizationTriangle
+import PrimalitySheafVerification.ManuscriptAudit.CuspProperCompactification
 import PrimalitySheafVerification.ManuscriptAudit.NestedOpenRationalOriginQuotient
 
 /-! The localization triangle of the complement of the rational singular
@@ -10,8 +11,8 @@ origin on the actual proper cusp, on its small étale site. -/
 namespace ManuscriptAudit.CuspProperEtaleLocalization
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Pretriangulated
-open CuspNativeCompactSmoothHOne (properOrigin_closed)
-open CuspProperCompactification (projectiveCusp affineOpen)
+open CuspEtaleLocalizationTriangle (origin_section)
+open CuspProperCompactification (projectiveCusp affineOpen projectiveCuspToBase affineOpen_toBase)
 open OpenEtaleExtension (nestedOpenRationalOriginSequence nestedOpenRationalOriginSequence_shortExact)
 open SmallEtaleGeometricBaseChange (cuspOrigin)
 
@@ -27,9 +28,14 @@ private abbrev Coefficients := Sheaf (X K).smallEtaleTopology AddCommGrpCat.{u}
 /-- The actual closed rational point on the projective model. -/
 abbrev origin : Spec (CommRingCat.of K) ⟶ X K := cuspOrigin K ≫ affineOpen K
 
+theorem origin_closed : IsClosedImmersion (origin K) := by
+  apply isClosedImmersion_of_comp_eq_id (projectiveCuspToBase K)
+  rw [origin, Category.assoc, affineOpen_toBase]
+  exact origin_section K
+
 /-- The open obtained by removing just the rational origin from the proper cusp. -/
 def complement : (X K).Opens :=
-  letI : IsClosedImmersion (origin K) := properOrigin_closed K
+  letI : IsClosedImmersion (origin K) := origin_closed K
   ⟨(Set.range (origin K))ᶜ, (origin K).isClosedEmbedding.isClosed_range.isOpen_compl⟩
 
 private theorem complement_range :
@@ -39,7 +45,7 @@ private theorem complement_range :
   rfl
 
 private theorem origin_id_closed : IsClosedImmersion (origin K ≫ 𝟙 (X K)) := by
-  simpa only [Category.comp_id] using properOrigin_closed K
+  simpa only [Category.comp_id] using origin_closed K
 
 /-- The native étale exact sequence with the actual extension by zero and origin terms. -/
 def sequence (M : AddCommGrpCat.{u}) : ShortComplex (Coefficients K) :=
@@ -68,7 +74,8 @@ end ManuscriptAudit.CuspProperEtaleLocalization
 open Lean Elab Command in
 run_cmd do
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
-  for name in [``ManuscriptAudit.CuspProperEtaleLocalization.sequence_shortExact,
+  for name in [``ManuscriptAudit.CuspProperEtaleLocalization.origin_closed,
+      ``ManuscriptAudit.CuspProperEtaleLocalization.sequence_shortExact,
       ``ManuscriptAudit.CuspProperEtaleLocalization.triangle_distinguished] do
     let dependencies ← collectAxioms name
     let unexpected := dependencies.filter fun axiomName => !allowed.contains axiomName

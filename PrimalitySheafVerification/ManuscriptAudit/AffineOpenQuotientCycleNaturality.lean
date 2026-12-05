@@ -99,6 +99,10 @@ theorem openQuotientCycle_projection (hf : f = g A F ≫ j)
   let eSpec := (Scheme.AffineEtale.Spec (X A)).map e.hom
   letI := coordinateAlgebra A I.obj
   letI := coordinateAlgebra_etale A I.obj
+  letI : IsDomain (B A) := inferInstanceAs (IsDomain A)
+  letI : IsDedekindDomain (B A) := inferInstanceAs (IsDedekindDomain A)
+  letI : Algebra (B A) F := inferInstanceAs (Algebra A F)
+  letI : IsFractionRing (B A) F := inferInstanceAs (IsFractionRing A F)
   let bR : Function.Bijective (algebraMap A (B A)) := terminal_algebraMap_bijective A
   let v := (genericUnitsIso j (g A F)).hom.hom.app (op (T A))
     (sectionEquiv j (G F (g A F ≫ j)) x)
@@ -109,8 +113,9 @@ theorem openQuotientCycle_projection (hf : f = g A F ≫ j)
     have he : (AffineGenericIntegralValue.baseEquiv A (B A) bR).symm a = a := by
       apply (AffineGenericIntegralValue.baseEquiv A (B A) bR).injective
       rw [AlgEquiv.apply_symm_apply]
+      change a = algebraMap A (B A) a
       exact (terminal_algebraMap A a).symm
-    rw [he]
+    rw [he] <;> rfl
   have hPrincipal := AffineGenericIntegralValue.sectionDivisor_terminal A (B A) F bR hBase w
   let r := (etaleBaseChange (g A F)).map eSpec ≫
     ((factoringComparison j (g A F)).hom.app (T A)) ≫

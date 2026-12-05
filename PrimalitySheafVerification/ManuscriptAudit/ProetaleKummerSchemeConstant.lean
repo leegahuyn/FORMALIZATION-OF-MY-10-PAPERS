@@ -112,8 +112,9 @@ theorem constantKernel_pullback :
   have hx : (c.homEquiv ω (unitSheaf X)) (i.hom ≫ rootUnits d x) =
       (label x d).app (op U) := by
     change (c.homEquiv ω (unitSheaf X)) ((c.leftAdjointUniq sx).hom.app ω ≫ rootUnits d x) = _
-    rw [c.homEquiv_naturality_right, Adjunction.homEquiv_leftAdjointUniq_hom_app,
-      ← sx.homEquiv_unit, label_evaluation d x hU]
+    rw [c.homEquiv_naturality_right, Adjunction.homEquiv_leftAdjointUniq_hom_app]
+    change sx.unit.app ω ≫ ((sheafSections (J X) G).obj (op U)).map (rootUnits d x) = _
+    rw [← sx.homEquiv_unit, label_evaluation d x hU]
   exact hy.trans ((labels_projection d f x y h TY).trans hx.symm)
 
 include h in

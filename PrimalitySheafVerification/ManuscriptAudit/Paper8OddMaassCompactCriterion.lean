@@ -55,7 +55,8 @@ theorem oddMaassVariationalResolvent_compact_of_smooth_cell_approx
     (hApprox : ∀ ε > (0 : ℝ), ∃ K : Submodule ℂ OddMaassL2, FiniteDimensional ℂ K ∧
       ∀ f : OddSmoothCompactCore, ∃ k : K, ‖oddCoreVector f - (k : OddMaassL2)‖ ≤ ε * ‖oddCoreEnergyGraph f‖) :
     IsCompactOperator oddMaassVariationalResolvent :=
-  energyFormResolvent_compact oddMaassEnergyInclusion
+  energyFormResolvent_compact (H := ↥oddMaassHilbertSubmodule) (V := OddMaassEnergySpace)
+    oddMaassEnergyInclusion
     (oddMaassEnergyInclusion_compact_of_smooth_cell_approx hApprox)
 
 end

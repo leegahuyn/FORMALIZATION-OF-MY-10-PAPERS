@@ -15,6 +15,8 @@ open CuspRelativePowerMap (affineMap lineMap projectiveMap affine_projectiveMap 
 
 noncomputable section
 
+attribute [local instance] MvPolynomial.gradedAlgebra
+
 set_option backward.defeqAttrib.useBackward true
 set_option backward.isDefEq.respectTransparency false
 
@@ -82,7 +84,7 @@ theorem power_line_preimage (m : ℕ) (hm : 0 < m) :
   unfold lineMap
   rw [SpecMap_preimage_basicOpen]
   change PrimeSpectrum.basicOpen (Polynomial.expand K m Polynomial.X) = _
-  rw [Polynomial.expand_X, PrimeSpectrum.basicOpen_pow _ _ (Nat.ne_of_gt hm)]
+  rw [Polynomial.expand_X, PrimeSpectrum.basicOpen_pow _ _ hm]
 
 /-- The Laurent open in the cusp chart is likewise invariant. -/
 theorem power_affine_preimage (m : ℕ) (hm : 2 ≤ m) :
@@ -91,7 +93,7 @@ theorem power_affine_preimage (m : ℕ) (hm : 2 ≤ m) :
   unfold affineMap
   rw [SpecMap_preimage_basicOpen]
   change PrimeSpectrum.basicOpen (cuspPower K m hm (cuspCube K)) = _
-  rw [power_cube, PrimeSpectrum.basicOpen_pow _ _ (Nat.ne_of_gt (lt_of_lt_of_le (by decide : 0 < 2) hm))]
+  rw [power_cube, PrimeSpectrum.basicOpen_pow _ _ (lt_of_lt_of_le (by decide : 0 < 2) hm)]
 
 end
 end ManuscriptAudit.CuspRelativePowerOpenRanges
@@ -100,6 +102,7 @@ open Lean Elab Command in
 run_cmd do
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   for n in [``ManuscriptAudit.CuspRelativePowerOpenRanges.affine_preimage_line,
+      ``ManuscriptAudit.CuspRelativePowerOpenRanges.affine_preimage_line_square,
       ``ManuscriptAudit.CuspRelativePowerOpenRanges.power_line_preimage,
       ``ManuscriptAudit.CuspRelativePowerOpenRanges.power_affine_preimage] do
     let ax ← collectAxioms n

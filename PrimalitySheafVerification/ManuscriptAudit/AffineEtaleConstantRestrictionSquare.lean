@@ -48,7 +48,12 @@ def siteSquare : (E A).inverse ⋙ R A S ≅ F A S ⋙ (E S).inverse :=
       have h := (E A).counitIso.hom.naturality a
       have h' := congrArg (fun f : (E A).functor.obj ((E A).inverse.obj P) ⟶ Q =>
         (E S).inverse.map ((F A S).map f)) h
-      simpa only [Functor.map_comp] using h')
+      change (R A S).map ((E A).inverse.map a) ≫
+          (E S).inverse.map ((F A S).map ((E A).counitIso.hom.app Q)) =
+        (E S).inverse.map ((F A S).map ((E A).counitIso.hom.app P)) ≫
+          (E S).inverse.map ((F A S).map a)
+      simp only [CategoryTheory.Functor.map_comp] at h'
+      exact h')
 
 /-- The actual integer maps in the full and affine derived restrictions
 have the same effect through the literal small-site comparison. -/
@@ -60,11 +65,12 @@ theorem integer_square :
   let y := OpenEtaleTerminalSectionHom.restrictSection (i A S) (Z A) x
   have hx : sectionHom (J A) (t A) (Z A) x = 𝟙 (Z A) := by
     apply (Ext.mk₀_bijective (Z A) (Z A)).injective
-    rw [mk₀_sectionHom, x, AddEquiv.symm_apply_apply]
+    rw [mk₀_sectionHom]
+    exact (Sheaf.H.equiv₀ (Z A) (t A)).symm_apply_apply (Ext.mk₀ (𝟙 (Z A)))
   have hA := sectionHom_basis A (Z A) x
-  rw [hx, Functor.map_id, Category.comp_id] at hA
+  rw [hx, (E A).inverse.map_id, Category.comp_id] at hA
   have hF := OpenEtaleTerminalSectionHom.sectionHom_restrict (i A S) (Z A) x
-  rw [hx, Functor.map_id, Category.comp_id] at hF
+  rw [hx, (F A S).map_id, Category.comp_id] at hF
   have hS := sectionHom_basis S ((F A S).obj (Z A)) y
   rw [hF] at hS
   have h := AffineEtaleTerminalExt.sectionHom_restrict A S ((siteSquare A S).hom.app (Z A)) x

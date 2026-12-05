@@ -54,10 +54,10 @@ variable (f : X ⟶ Y) (a : CommRingCat.of R ⟶ CommRingCat.of S)
 set_option maxHeartbeats 6800000 in
 /-- The affine coordinate functor records the genuine unit pullback along Spec of the ring map. -/
 theorem coordinates_pullback (u : Ext (nativeFree (openObject j)) (unitSheaf Y) 0) :
-    coordinates i (map f (chartIso f H) (unitsPullback f) 0 u) =
+    coordinates i (map f (chartIso f (U₁ := openObject i) (V₁ := openObject j) H) (unitsPullback f) 0 u) =
       (ringUnits.map a) (coordinates j u) := by
   obtain ⟨b, rfl⟩ := (Ext.mk₀_bijective (nativeFree (openObject j)) (unitSheaf Y)).surjective u
-  let e := chartIso f H
+  let e := chartIso f (U₁ := openObject i) (V₁ := openObject j) H
   let V := openObject j
   let U := openObject i
   let W := (baseChange f).obj V

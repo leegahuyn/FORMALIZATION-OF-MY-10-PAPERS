@@ -117,7 +117,7 @@ theorem oddMaass_smooth_core_finite_cell_approx (ε : ℝ) (hε : 0 < ε) :
   intro f
   obtain ⟨v, hv, hE⟩ := hApprox f
   refine ⟨⟨v, hv⟩, ?_⟩
-  have hSq := hE.trans (mul_le_mul_right' hSmall (ENNReal.ofReal (‖oddCoreEnergyGraph f‖ ^ 2)))
+  have hSq := hE.trans (mul_le_mul_left hSmall (ENNReal.ofReal (‖oddCoreEnergyGraph f‖ ^ 2)))
   rw [← ENNReal.ofReal_mul (sq_nonneg ε), ← mul_pow] at hSq
   have h := (ENNReal.ofReal_le_ofReal_iff (sq_nonneg _)).mp hSq
   exact by
