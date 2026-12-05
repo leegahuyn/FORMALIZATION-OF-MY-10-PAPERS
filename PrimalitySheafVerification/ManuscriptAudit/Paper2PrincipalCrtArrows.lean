@@ -66,7 +66,8 @@ theorem coprime_covers_spectrum {a b : R} (h : IsCoprime a b) : D a ⊔ D b = �
 
 private theorem le_product_iff {a b : R} (h : IsCoprime a b) :
     D a ≤ D (a * b) ↔ IsUnit b := by
-  rw [PrimeSpectrum.basicOpen_mul, le_inf_iff]
+  have hProd : D (a * b) = D a ⊓ D b := PrimeSpectrum.basicOpen_mul a b
+  rw [hProd, le_inf_iff]
   constructor
   · rintro ⟨_, hab⟩
     apply (open_eq_top_iff b).mp
@@ -90,6 +91,7 @@ theorem factors_over_product_iff {a b : R} (h : IsCoprime a b) :
       refine ⟨f x, ?_⟩
       have he := congrArg (fun g : (D a).toScheme ⟶ S (R := R) => g x) hf
       simpa only [Scheme.Hom.comp_apply] using he
+    apply SetLike.coe_subset_coe.mp
     simpa only [Scheme.Opens.range_ι] using hRange
   · intro hOpen
     exact ⟨(S (R := R)).homOfLE hOpen, (S (R := R)).homOfLE_ι hOpen⟩

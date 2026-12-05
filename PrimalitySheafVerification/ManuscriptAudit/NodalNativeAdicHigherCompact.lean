@@ -33,7 +33,9 @@ private abbrev A := AddCommGrpCat.{1}
 
 private theorem infinityImage_preserves :
     (directImage (infinityPoint K) A).PreservesEpimorphisms where
-  preserves a := by
+  preserves := by
+    intro F G a ha
+    letI : Epi a := ha
     letI := infinityPoint_isClosedImmersion K
     letI := projectiveNode_isProper K
     letI : QuasiSeparatedSpace (projectiveNode K) :=

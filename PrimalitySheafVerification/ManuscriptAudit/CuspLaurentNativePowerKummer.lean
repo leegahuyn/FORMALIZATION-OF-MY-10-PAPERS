@@ -106,7 +106,7 @@ theorem kernelMap_scalar (m : ℕ) (a : ZMod d) :
     _ = kernelCyclicEquiv K d ((i * (m : ℤ) : ℤ) : ZMod d) :=
       (kernelCyclic_intCast K d (i * (m : ℤ))).symm
     _ = kernelCyclicEquiv K d (m • (i : ZMod d)) := congrArg (kernelCyclicEquiv K d) h
-    _ = _ := map_nsmul (kernelCyclicEquiv K d) (i : ZMod d) m
+    _ = _ := map_nsmul (kernelCyclicEquiv K d) m (i : ZMod d)
 
 end
 end ManuscriptAudit.CuspLaurentNativePowerKummer

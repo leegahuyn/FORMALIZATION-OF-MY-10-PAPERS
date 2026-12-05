@@ -30,7 +30,7 @@ theorem integrable_real_gamma_rate {a r : ℝ} (ha : 0 < a) (hr : 0 < r) :
   have hPow : r ^ (1 - a) * r ^ (a - 1) = 1 := by
     rw [← Real.rpow_add hr, show 1 - a + (a - 1) = 0 by ring, Real.rpow_zero]
   change r ^ (1 - a) * (Real.exp (-(r * t)) * (r * t) ^ (a - 1)) = _
-  rw [Real.mul_rpow hr.le ht₀.le, neg_mul]
+  rw [Real.mul_rpow hr.le ht₀.le, ← neg_mul]
   calc
     _ = (r ^ (1 - a) * r ^ (a - 1)) * (Real.exp (-r * t) * t ^ (a - 1)) := by ring
     _ = _ := by rw [hPow, one_mul]
@@ -74,7 +74,8 @@ theorem differentiableOn_complexGammaLaplace {a : ℂ} (ha : 0 < a.re) :
     filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
     exact (norm_gammaLaplaceKernel a z ht).le
   have hMi : Integrable M μ := by
-    simpa only [M, add_sub_cancel_right] using
+    change IntegrableOn (fun t : ℝ => Real.exp (-r * t) * t ^ a.re) (Ioi 0)
+    simpa only [add_sub_cancel_right] using
       integrable_real_gamma_rate (add_pos ha zero_lt_one) hr
   have hBnd : ∀ᵐ t ∂μ, ∀ v ∈ U, ‖F' v t‖ ≤ M t := by
     filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
@@ -135,7 +136,8 @@ theorem complexGammaLaplace_eq {a z : ℂ} (ha : 0 < a.re) (hz : 0 < z.re) :
       exact fun hEq => (Complex.ofReal_ne_zero.mpr hε.ne') (add_right_cancel (hEq.trans (zero_add 1).symm))
   have hAgree : ∀ᶠ ε : ℝ in 𝓝[>] 0, complexGammaLaplace a ((ε : ℂ) + 1) = G ((ε : ℂ) + 1) := by
     filter_upwards [(self_mem_nhdsWithin : ∀ᶠ ε : ℝ in 𝓝[>] 0, 0 < ε)] with ε hε
-    simpa only [Complex.ofReal_add, Complex.ofReal_one] using hReal (ε + 1) (by linarith)
+    have hε₀ : 0 < ε := hε
+    simpa only [Complex.ofReal_add, Complex.ofReal_one] using hReal (ε + 1) (add_pos hε₀ zero_lt_one)
   have hFreq : ∃ᶠ w in 𝓝[≠] (1 : ℂ), complexGammaLaplace a w = G w :=
     hApproach.frequently hAgree.frequently
   exact hA.eqOn_of_preconnected_of_frequently_eq hG hConnected (by norm_num [U]) hFreq hz

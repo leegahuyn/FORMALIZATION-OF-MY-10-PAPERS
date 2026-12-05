@@ -1,4 +1,6 @@
 import Lean.Util.CollectAxioms
+import Mathlib.RingTheory.Spectrum.Prime.Topology
+import Mathlib.Topology.Instances.Nat
 import Mathlib.Topology.Sheaves.LocalPredicate
 import PrimalitySheafVerification.ManuscriptAudit.Paper3CompositeGates
 
@@ -37,15 +39,15 @@ private abbrev Value (r : ℕ) (c : ℝ) := {x : ℕ // ∀ i, accepts r c x i}
 /-- The ambient constant sheaf of candidates, realized by continuous
 functions with values in discrete natural numbers. -/
 def candidateSheaf : TopCat.Sheaf (Type) Base :=
-  TopCat.sheafToTop Base (TopCat.of ℕ)
+  TopCat.sheafToTop (X := Base) (TopCat.of ℕ)
 
 /-- The actual sheaf of a single predicate in the fixed profile. -/
 def layerSheaf (r : ℕ) (c : ℝ) (i : Layer) : TopCat.Sheaf (Type) Base :=
-  TopCat.sheafToTop Base (TopCat.of (LayerValue r c i))
+  TopCat.sheafToTop (X := Base) (TopCat.of (LayerValue r c i))
 
 /-- The sectionwise amalgam of the four actual predicate sheaves. -/
 def filterSheaf (r : ℕ) (c : ℝ) : TopCat.Sheaf (Type) Base :=
-  TopCat.sheafToTop Base (TopCat.of (Value r c))
+  TopCat.sheafToTop (X := Base) (TopCat.of (Value r c))
 
 /-- Compatible sections of the four sheaves over the same open have a
 unique section of the amalgam. Agreement is measured in the ambient
@@ -78,7 +80,8 @@ private def constantSection (r : ℕ) (c : ℝ) (x : Value r c) : GlobalSection 
 /-- The candidate displayed by a global section at the generic point. -/
 def globalCandidate (r : ℕ) (c : ℝ) (s : GlobalSection r c) : ℕ :=
   let f : (Opens.toTopCat Base).obj (⊤ : Opens Base) ⟶ TopCat.of (Value r c) := s
-  let x : (Opens.toTopCat Base).obj (⊤ : Opens Base) := ⟨⟨⊥, Ideal.bot_prime⟩, trivial⟩
+  let x₀ : PrimeSpectrum ℤ := ⟨⊥, Ideal.bot_prime⟩
+  let x : (Opens.toTopCat Base).obj (⊤ : Opens Base) := ⟨x₀, Set.mem_univ x₀⟩
   (f x).val
 
 private theorem accepts_of_passes {r : ℕ} {c : ℝ} (h : Paper3CompositeGates.passes r c) :
@@ -101,7 +104,9 @@ theorem composite_global_section (r : ℕ) (hr : r = 3 ∨ r = 6) (c : ℝ) (hc 
     rcases hr with rfl | rfl
     · exact Paper3CompositeGates.indexed_prime_composite_passes c hc
     · exact Paper3CompositeGates.product_exponent_composite_passes c hc
-  refine ⟨23 ^ r + 3, by omega, h.2, ?_⟩
+  have hSize : 2 ≤ (23 ^ r + 3 : ℕ) :=
+    (show 2 ≤ (3 : ℕ) by decide).trans (Nat.le_add_left 3 (23 ^ r))
+  refine ⟨23 ^ r + 3, hSize, h.2, ?_⟩
   exact ⟨constantSection r c ⟨23 ^ r + 3, accepts_of_passes h.1⟩, rfl⟩
 
 end

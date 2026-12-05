@@ -72,10 +72,11 @@ private theorem exists_affine_representative (hc : IsColimit c) (n : ℕ)
   refine ⟨i, comparison I (F.obj i) n y, ?_⟩
   letI : WeaklyEtale (Spec.map ((F ⋙ AffineCechConerveFilteredColimit.degree n).obj i).hom) :=
     NativeAffineCechRawComparison.degree_weaklyEtale (F.obj i) n
+  let leg : ((F ⋙ AffineCechConerveFilteredColimit.degree n).obj i) ⟶ d.pt := d.ι.app i
   have h := DFunLike.congr_fun (congrArg AddCommGrpCat.Hom.hom
     (comparison_natural I (f := F.obj i) (g := c.pt) (c.ι.app i) n)) y
   change ((actualCocone I c hL hR).ι.app i).f n (comparison I (F.obj i) n y) =
-    comparison I c.pt n (restriction I (d.ι.app i) y) at h
+    comparison I c.pt n (restriction I leg y) at h
   exact h.trans ((congrArg (comparison I c.pt n) hy).trans hx)
 
 set_option maxHeartbeats 6000000 in
@@ -93,12 +94,13 @@ private theorem detects_affine_zero (hc : IsColimit c) (n : ℕ) (i : J)
     NativeAffineCechRawComparison.degree_weaklyEtale c.pt n
   letI : WeaklyEtale (Spec.map ((F ⋙ AffineCechConerveFilteredColimit.degree n).obj i).hom) :=
     NativeAffineCechRawComparison.degree_weaklyEtale (F.obj i) n
+  let leg : ((F ⋙ AffineCechConerveFilteredColimit.degree n).obj i) ⟶ d.pt := d.ι.app i
   have h := DFunLike.congr_fun (congrArg AddCommGrpCat.Hom.hom
     (comparison_natural I (f := F.obj i) (g := c.pt) (c.ι.app i) n)) x
   change ((actualCocone I c hL hR).ι.app i).f n (comparison I (F.obj i) n x) =
-    comparison I c.pt n (restriction I (d.ι.app i) x) at h
+    comparison I c.pt n (restriction I leg x) at h
   rw [hx, hz] at h
-  have h₀ : restriction I (d.ι.app i) x = restriction I (d.ι.app i) 0 := by
+  have h₀ : restriction I leg x = restriction I leg 0 := by
     rw [map_zero]
     apply (comparison_bijective I c.pt hComp n).injective
     rw [map_zero]

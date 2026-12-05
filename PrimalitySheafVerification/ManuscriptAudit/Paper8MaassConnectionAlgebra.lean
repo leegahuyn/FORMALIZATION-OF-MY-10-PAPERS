@@ -73,7 +73,7 @@ theorem realLinear_complex_unitRotation_pairing (A B : ℂ →L[ℝ] ℂ) {r : �
       rw [realLinear_complex_components A r, realLinear_complex_components A (Complex.I * r),
         realLinear_complex_components B r, realLinear_complex_components B (Complex.I * r)]
       simp only [Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im, zero_mul, mul_zero, one_mul, mul_one,
-        zero_sub, sub_zero, zero_add, add_zero, map_add, map_mul, Complex.conj_ofReal, Complex.ofReal_add,
+        zero_sub, sub_zero, zero_add, add_zero, map_add, map_mul, map_neg, Complex.conj_ofReal, Complex.ofReal_add,
         Complex.ofReal_pow, Complex.ofReal_neg]
       ring
     _ = _ := by rw [hUnit, Complex.ofReal_one, one_mul]

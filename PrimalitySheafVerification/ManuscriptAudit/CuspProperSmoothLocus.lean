@@ -68,18 +68,28 @@ local instance cuspLocallyOfFinitePresentation : LocallyOfFinitePresentation (pr
   letI : IsProper (projectiveCuspToBase K) := CuspProperCompactification.projectiveCusp_isProper K
   infer_instance
 
+private theorem smoothLocus_congr {U V : Scheme.{u}} {f g : U ⟶ V}
+    [LocallyOfFinitePresentation f] [LocallyOfFinitePresentation g] (h : f = g) :
+    f.smoothLocus = g.smoothLocus := by
+  subst g
+  rfl
+
 private theorem smooth_preimage_line :
     (lineOpen K) ⁻¹ᵁ (projectiveCuspToBase K).smoothLocus = ⊤ := by
-  rw [(lineOpen K).preimage_smoothLocus_eq (projectiveCuspToBase K), lineOpen_toBase]
+  rw [(lineOpen K).preimage_smoothLocus_eq (projectiveCuspToBase K)]
   haveI : Smooth (Spec.map (CommRingCat.ofHom (algebraMap K (Polynomial K)))) :=
     (HasRingHomProperty.Spec_iff (P := @Smooth)).mpr
       (RingHom.smooth_algebraMap.mpr (show Algebra.Smooth K (Polynomial K) from {}))
-  exact Scheme.Hom.smoothLocus_eq_top _
+  exact (smoothLocus_congr (lineOpen_toBase K)).trans (Scheme.Hom.smoothLocus_eq_top _)
 
 private theorem smooth_preimage_affine :
     (affineOpen K) ⁻¹ᵁ (projectiveCuspToBase K).smoothLocus = cuspPuncturedOpen K := by
-  rw [(affineOpen K).preimage_smoothLocus_eq (projectiveCuspToBase K), affineOpen_toBase]
-  exact AffineCuspSmoothPuncture.smoothLocus_eq_puncture K
+  rw [(affineOpen K).preimage_smoothLocus_eq (projectiveCuspToBase K)]
+  have h : affineOpen K ≫ projectiveCuspToBase K = AffineCuspSmoothLocus.cuspToBase K :=
+    affineOpen_toBase K
+  letI : LocallyOfFinitePresentation (AffineCuspSmoothLocus.cuspToBase K) :=
+    h ▸ (inferInstance : LocallyOfFinitePresentation (affineOpen K ≫ projectiveCuspToBase K))
+  exact (smoothLocus_congr h).trans (AffineCuspSmoothPuncture.smoothLocus_eq_puncture K)
 
 private theorem origin_not_in_line (a : Spec (CommRingCat.of K)) :
     (affineOpen K) (cuspOrigin K a) ∉ Set.range (lineOpen K) := by

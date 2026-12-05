@@ -119,8 +119,8 @@ theorem overlap_preimage :
 theorem overlap_isPullback :
     IsPullback (overlapEndomorphism K m) (overlapInclusion K) (overlapInclusion K) (f K m hm) := by
   apply IsOpenImmersion.isPullback
-  · change overlapEndomorphism K m ≫ (pullback.fst (j K) (k K) ≫ j K) =
-        (pullback.fst (j K) (k K) ≫ j K) ≫ f K m hm
+  · change (pullback.fst (j K) (k K) ≫ j K) ≫ f K m hm =
+        overlapEndomorphism K m ≫ (pullback.fst (j K) (k K) ≫ j K)
     rw [Category.assoc, affine_projectiveMap, ← Category.assoc,
       ← overlapEndomorphism_fst K m hm, Category.assoc]
   · exact overlap_preimage K m hm

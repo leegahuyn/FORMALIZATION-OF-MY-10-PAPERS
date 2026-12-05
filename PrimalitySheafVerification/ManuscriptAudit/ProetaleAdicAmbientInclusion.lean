@@ -66,7 +66,8 @@ theorem extensionRestrictionMap_eq_counit (F : P X) :
   change (𝟭 (P X)).map
       ((((G.op.lanAdjunction A).comp (sheafificationAdjunction J A)).restrictFullyFaithful
         (fullyFaithfulSheafToPresheaf (Scheme.ProEt.topology U) A)
-        (Functor.FullyFaithful.id _) (Iso.refl _) (Iso.refl _)).counit.app F) =
+        (Functor.FullyFaithful.id (P X)) (L := extensionByZero j A) (R := restriction j A)
+        (Iso.refl _) (Iso.refl _)).counit.app F) =
     extensionRestrictionMap j F
   rw [Adjunction.map_restrictFullyFaithful_counit_app]
   simp only [Iso.refl_inv, NatTrans.id_app, Functor.map_id, Category.id_comp,
